@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-28",
+  "components": [
+    {
+      "id": "openhands",
+      "title": "OpenHands",
+      "sources": [
+        "https://docs.openhands.dev/overview/introduction",
+        "https://github.com/OpenHands/software-agent-sdk",
+        "https://github.com/OpenHands/extensions/blob/main/skills/openhands-api/SKILL.md"
+      ],
+      "capabilities": [
+        {
+          "id": "openhands.cloud-status",
+          "title": "Cloud connection and task status",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Historical report; authentication scope not independently revalidated."
+        },
+        {
+          "id": "openhands.cloud-execution",
+          "title": "Cloud task start and completion",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Consumes account quota; no new chats authorized by catalogue."
+        },
+        {
+          "id": "openhands.agent-health",
+          "title": "Self-hosted Agent Server 1.73.1 health",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Health only; execution/auth/persistence unqualified."
+        },
+        {
+          "id": "openhands.connector-result",
+          "title": "Private MCP v4 task result",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Bounded finish-event extraction; no independent source review here."
+        },
+        {
+          "id": "openhands.connector-events",
+          "title": "Private MCP v4 event retrieval",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "One page and cursor reported; full pagination pending."
+        },
+        {
+          "id": "openhands.connector-continuation",
+          "title": "Private MCP v4 continue existing task",
+          "research": "DOCUMENTED",
+          "access": "BLOCKED",
+          "implementation": "REPORTED",
+          "validation": "BLOCKED",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Paused sandbox refused. Running-sandbox path not live qualified."
+        },
+        {
+          "id": "openhands.sandbox-resume",
+          "title": "Cloud resume existing sandbox",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "validation": "NOT_TESTED",
+          "evidence": [],
+          "limitations": "State-changing, requires explicit scope and live qualification."
+        }
+      ]
+    },
+    {
+      "id": "lightning",
+      "title": "Lightning AI",
+      "sources": [
+        "https://lightning.ai/docs/platform/developers/reference/cli/studio",
+        "https://lightning.ai/docs/platform/build/ai-studio/ssh-access"
+      ],
+      "capabilities": [
+        {
+          "id": "lightning.ssh",
+          "title": "SSH to running Studio",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Mac-to-Studio only; no autonomous access implied."
+        },
+        {
+          "id": "lightning.cli-remote-command",
+          "title": "Execute through Studio CLI",
+          "research": "DOCUMENTED",
+          "access": "BLOCKED",
+          "implementation": "UNKNOWN",
+          "validation": "BLOCKED",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "HTTP 403 on installed CLI; do not broaden permissions automatically."
+        },
+        {
+          "id": "lightning.llm-gateway",
+          "title": "LLM gateway",
+          "research": "NOT_TESTED",
+          "access": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "validation": "NOT_TESTED",
+          "evidence": [],
+          "limitations": "Account access, model catalogue and costs not qualified."
+        },
+        {
+          "id": "lightning.persistence",
+          "title": "Durability across compute restart",
+          "research": "NOT_TESTED",
+          "access": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "validation": "NOT_TESTED",
+          "evidence": [],
+          "limitations": "No reproducible restart test recorded."
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "title": "GitHub",
+      "sources": [
+        "https://docs.github.com/en/actions/concepts/billing-and-usage",
+        "https://docs.github.com/en/rest"
+      ],
+      "capabilities": [
+        {
+          "id": "github.hosted-runner",
+          "title": "Standard public GitHub Actions runner",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "validation": "NOT_TESTED",
+          "evidence": [],
+          "limitations": "Workflow added; verify real run and persist result."
+        },
+        {
+          "id": "github.connector",
+          "title": "Repository read/write via connected tools",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "validation": "NOT_TESTED",
+          "evidence": [],
+          "limitations": "Current session access is verified separately after bootstrap; tool availability differs across sessions."
+        },
+        {
+          "id": "github.cold-replay",
+          "title": "Fresh-agent handoff from repository alone",
+          "research": "NOT_TESTED",
+          "access": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "validation": "NOT_TESTED",
+          "evidence": [],
+          "limitations": "Requires independent new-session replay."
+        },
+        {
+          "id": "github.local-validation",
+          "title": "Executable local catalogue and fixture baseline",
+          "research": "NOT_TESTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/bootstrap.json"
+          ],
+          "limitations": "Local tests only. HTTP fixture is synthetic; no provider qualification."
+        }
+      ]
+    },
+    {
+      "id": "docker",
+      "title": "Docker",
+      "sources": [
+        "https://docs.docker.com/"
+      ],
+      "capabilities": [
+        {
+          "id": "docker.local-cms",
+          "title": "Local Docker PostgreSQL development",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "Historical development test, not production."
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "title": "ChatGPT Sites and MCP",
+      "sources": [
+        "https://help.openai.com/"
+      ],
+      "capabilities": [
+        {
+          "id": "sites.connector-publication",
+          "title": "Private connector publication and refresh",
+          "research": "NOT_TESTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "No private source, endpoint or credentials published."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "title": "Cloudflare",
+      "sources": [
+        "https://developers.cloudflare.com/"
+      ],
+      "capabilities": [
+        {
+          "id": "cloudflare.split-deployment",
+          "title": "Frontend and remote backend integration",
+          "research": "NOT_TESTED",
+          "access": "UNKNOWN",
+          "implementation": "REPORTED",
+          "validation": "NOT_TESTED",
+          "evidence": [
+            "evidence/history-2026-12-27.json"
+          ],
+          "limitations": "User-reported topology only; no connectivity or cost validation."
+        }
+      ]
+    }
+  ]
+}

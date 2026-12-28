@@ -1,0 +1,21 @@
+{
+  "id": "history-2026-12-27",
+  "date": "2026-12-27",
+  "kind": "reported",
+  "environment": "Earlier user-coordinated development and private lab sessions",
+  "version": "Multiple versions; see individual observations",
+  "observations": [
+    {"capability": "openhands.cloud-status", "outcome": "REPORTED_PASS", "detail": "Connection authenticated; existing conversation status retrieved."},
+    {"capability": "openhands.cloud-execution", "outcome": "REPORTED_PASS", "detail": "A bounded task was started and reported completed; independent verification of its code changes is pending."},
+    {"capability": "openhands.agent-health", "outcome": "REPORTED_PASS", "detail": "OpenHands Agent Server 1.73.1 built and started in Docker on Lightning; localhost health endpoint returned HTTP 200."},
+    {"capability": "openhands.connector-result", "outcome": "REPORTED_PASS", "detail": "Private connector v4 retrieved a final report from the finish event; scan was bounded, not full history."},
+    {"capability": "openhands.connector-events", "outcome": "REPORTED_PASS", "detail": "Event projection returned a page and next cursor; subsequent page retrieval was not live-tested."},
+    {"capability": "openhands.connector-continuation", "outcome": "BLOCKED", "detail": "Continuation on paused sandbox rejected without starting a new conversation or sandbox. Running-sandbox live continuation not qualified."},
+    {"capability": "lightning.ssh", "outcome": "REPORTED_PASS", "detail": "Mac SSH batch-mode command to a running Studio returned Linux architecture, working directory and Docker image listing."},
+    {"capability": "lightning.cli-remote-command", "outcome": "BLOCKED", "detail": "CLI 2026.12.14 authenticated and listed Studio; remote command failed HTTP 403, access refused."},
+    {"capability": "docker.local-cms", "outcome": "REPORTED_PASS", "detail": "PostgreSQL 17 in Docker accepted connections; application integration and production smoke tests were reported passing."},
+    {"capability": "sites.connector-publication", "outcome": "REPORTED_PASS", "detail": "Private hosted connector updated through source repository and publication; tools refreshed in ChatGPT. No private source included."},
+    {"capability": "cloudflare.split-deployment", "outcome": "NOT_TESTED", "detail": "User reports an OpenHands frontend on Cloudflare with remote backend; no deployment or end-to-end evidence recorded here."}
+  ],
+  "limitations": "Sanitized historical summaries from prior user and agent reports, not a new independent execution. Raw logs and private resource details are intentionally excluded."
+}

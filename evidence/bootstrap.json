@@ -1,0 +1,11 @@
+{
+  "id": "bootstrap-local-2026-12-28",
+  "date": "2026-12-28",
+  "kind": "direct",
+  "environment": "Initial isolated development workspace, Python standard library",
+  "version": "Initial catalogue and test suite",
+  "observations": [
+    {"capability": "github.local-validation", "outcome": "PASS", "detail": "Catalogue validator and ten unittest tests passed locally. Includes negative catalogue tests and five bounded loopback HTTP fixture tests. Reproduce with python3 scripts/validate_catalog.py and python3 -m unittest discover -s tests -v."}
+  ],
+  "limitations": "HTTP server is a synthetic fixture; no real provider API was invoked. Does not qualify GitHub-hosted CI, private account access, or autonomous cross-session handoff."
+}

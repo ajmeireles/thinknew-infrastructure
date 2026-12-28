@@ -1,0 +1,44 @@
+# Interface inventory
+
+Consult the exact capability in [the catalogue](../catalog/components.json) before use. This page is a starting point for contract research, not a complete OpenAPI specification. Paths below are generic; account-specific hosts and IDs are intentionally excluded.
+
+## OpenHands Cloud and Agent Server
+
+Sources: [OpenHands product overview](https://docs.openhands.dev/overview/introduction), [Cloud getting started](https://docs.openhands.dev/openhands/usage/cloud/openhands-cloud), [upstream API skill](https://github.com/OpenHands/extensions/blob/main/skills/openhands-api/SKILL.md), [Software Agent SDK](https://github.com/OpenHands/software-agent-sdk).
+
+Historical integration surface (2026-12-27; recheck source and schema before live use):
+
+| Surface | Operation | Reported observation / caveat |
+|---|---|---|
+| Cloud application API | GET /api/v1/app-conversations | Existing conversation status read reported |
+| Cloud application API | POST /api/v1/app-conversations | Creates conversation; quota and explicit approval |
+| Cloud application API | GET /api/v1/app-conversations/start-tasks | Start task status lookup; contract to reverify |
+| Cloud application API | GET /api/v1/conversation/{conversation_id}/events/search | Event search, limit and cursor; page continuation not live-qualified |
+| Cloud application API | GET /api/v1/sandboxes/search | Sandbox inventory; authentication and scope to reverify |
+| Cloud application API | POST /api/v1/sandboxes/{sandbox_id}/resume | Changes execution state; not live-qualified |
+| Agent Server API | GET /health | Historical HTTP 200 on own server; not proof of auth or agent execution |
+| Agent Server API | GET /api/conversations/{conversation_id} | Contract to reverify against installed SDK |
+| Agent Server API | GET /api/conversations/{conversation_id}/events/search | Contract to reverify |
+| Agent Server API | POST /api/conversations/{conversation_id}/events | Can submit work; do not call without approval and state/authorization checks |
+
+Cloud and Agent Server APIs are not interchangeable. Cloud API credentials and agent-server session keys are distinct. Do not send one to the other. Exact auth header, pagination, status transitions, request/response and error schemas need version-matched documentation and explicit qualification. A conversation may have a paused sandbox even if the previous execution finished. Do not assume continuation is equivalent to starting a task; do not create another conversation as an automatic fallback. Historical user-reported quota: 20 chats/day; check current account limits privately rather than hard-coding quotas.
+
+### Private MCP connector (historical v4)
+
+The existing connector is separate from this public repository. Historical capabilities: connection check, task start, task status, task result, event retrieval, continuation. Reported v4 changes: extract final result from the finish event rather than arbitrary latest text; bounded event projection/cursor; reject continuation when sandbox is paused rather than silently create a new conversation. Exact MCP input/output schemas, error cases and full event pagination remain to be verified. No private implementation or deployment identifiers are included here.
+
+## Lightning AI
+
+Sources: [Studio CLI](https://lightning.ai/docs/platform/developers/reference/cli/studio), [CLI overview](https://lightning.ai/docs/platform/developers/cli), [SSH access](https://lightning.ai/docs/platform/build/ai-studio/ssh-access).
+
+Historical CLI 2026.12.14: `lightning studio list` succeeded; `lightning studio run-with-exit-code <studio> <command>` returned HTTP 403 (command access refused). Legacy skill example `lightning api` was not supported by this binary. Use installed `--help` and current CLI docs; do not guess commands from old instructions. SSH to an already-running Studio from the user's Mac was reported successful. Direct LLM access, autonomous remote execution, persistence after compute restart and cost limits are not yet qualified. Never start or resize compute automatically.
+
+## GitHub
+
+Sources: [REST API](https://docs.github.com/en/rest), [GitHub Actions](https://docs.github.com/en/actions), [GitHub CLI](https://cli.github.com/manual/).
+
+Use repository files, Issues, commits, PRs and workflow run results to maintain continuity. Prefer the installed connector if it provides access; inspect tool schemas, especially for create repository, write workflow, dispatch, and run logs. Do not assume identical tools across agents. A GitHub-hosted runner executes a CI workflow, not an always-running autonomous LLM.
+
+## Other platforms
+
+ChatGPT Sites/MCP, Cloudflare and Docker are inventory entries with separate qualification status. Their API/CLI inventory and private reuse prerequisites are pending; no deployment change authorized.
