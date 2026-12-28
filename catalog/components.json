@@ -280,6 +280,18 @@
             "evidence/history-2026-12-27.json"
           ],
           "limitations": "User-reported topology only; no connectivity or cost validation."
+        },
+        {
+          "id": "cloudflare.mcp-read",
+          "title": "Authenticated MCP zone and DNS read",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/cloudflare-read-2026-12-28.json"
+          ],
+          "limitations": "Bounded authorized read only; write permissions, other products and future sessions not qualified."
         }
       ]
     }
