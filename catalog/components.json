@@ -300,7 +300,7 @@
           "access": "BLOCKED",
           "implementation": "UNKNOWN",
           "validation": "BLOCKED",
-          "evidence": [],
+          "evidence": ["evidence/cloudflare-deployment-blocked-2026-12-28.json"],
           "limitations": "Connected credential provisioning request blocked; full deployment, update and rollback not tested. See docs/interfaces.md."
         }
       ]
