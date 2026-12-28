@@ -61,3 +61,15 @@ Read-only Cloudflare MCP zone lookup now returns `active` for the previously pen
 ### Managed PostgreSQL candidate — Neon Free (2026-12-28)
 
 DOCUMENTED / NOT TESTED. Official https://neon.com/docs/introduction/plans and https://neon.com/pricing describe a permanent Free plan without a credit card, 100 CU-hours, 1 GB storage and 5 GB transfer per project, scale-to-zero after five minutes, and quota enforcement without automatic paid upgrade. Cloudflare documents recommended Hyperdrive integration at https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/neon/ using a direct non-pooled origin connection. Hyperdrive Free allows 100,000 statements/day. Prefer an EU region, dedicated synthetic DEV database and least-privilege roles; separate migration and runtime credentials. No account, project, connection or resource created. Hosted connectivity, cold-start behavior and entitlement remain unverified. Candidate only, not production selection.
+
+## Reusable Cloudflare application deployment
+
+Scope: qualify a reproducible private DEV deployment using the requesting CMS as the first application, with zero additional spending and no production changes. Reuse existing GitHub CI and provider-native deployment mechanisms.
+
+Official contracts: [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [Wrangler](https://developers.cloudflare.com/workers/wrangler/).
+
+Acceptance: least-privilege deployment identity; secure secret provisioning without disclosure; reproducible pinned build; private HTTPS deployment; application smoke tests; version update and rollback; sanitized evidence and explicit cost constraints. Each operation requires its own observed result. A simple Worker upload does not qualify application deployment.
+
+Observed blocker: the connected execution environment rejected a combined token creation and registration request before success could be established. Token creation and registration remain unverified. Do not retry a blocked operation by circumventing safety controls. Investigate supported credential provisioning and native integration contracts. Never broaden permissions as a fallback.
+
+Expected incremental cost: zero, subject to verified free entitlements and quotas. Hosted application deployment, secret transfer, update and rollback remain NOT TESTED.
