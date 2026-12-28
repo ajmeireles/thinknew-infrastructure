@@ -292,6 +292,16 @@
             "evidence/cloudflare-read-2026-12-28.json"
           ],
           "limitations": "Bounded authorized read only; write permissions, other products and future sessions not qualified."
+        },
+        {
+          "id": "cloudflare.application-deployment",
+          "title": "Reproducible private application deployment",
+          "research": "DOCUMENTED",
+          "access": "BLOCKED",
+          "implementation": "UNKNOWN",
+          "validation": "BLOCKED",
+          "evidence": [],
+          "limitations": "Connected credential provisioning request blocked; full deployment, update and rollback not tested. See docs/interfaces.md."
         }
       ]
     }
