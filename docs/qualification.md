@@ -20,7 +20,7 @@ Every observation identifies the date, specific capability, evidence kind, envir
 
 ## Continuity acceptance test
 
-Give a fresh agent only the public repository URL and task “Read the repository; report the objective, restrictions, capability status and next action; do not modify anything.” Compare against AGENTS.md, STATUS.md, current Issues and the catalogue. It must distinguish reported, mock, real and blocked claims, find evidence without chat history, and identify the correct next action. Record the observed transcript summary and revision. The first scoped fresh-agent replay is recorded in [evidence/cold-replay-1.json](../evidence/cold-replay-1.json). It used a delegated agent without parent conversation history; an independent external LLM platform remains unqualified.
+Give a fresh agent only the public repository URL and task “Read the repository; report the objective, restrictions, capability status and next action; do not modify anything.” Compare against AGENTS.md, STATUS.md, current Issues and the catalogue. It must distinguish reported, mock, real and blocked claims, find evidence without chat history, and identify the correct next action. Record the observed transcript summary and revision. The first scoped fresh-agent replay is recorded in [evidence/cold-replay-1.json](../evidence/cold-replay-1.json). It used a delegated agent without parent conversation history. A second replay on OpenHands Cloud (DeepSeek V4.1 Flash, free profile) also passed the same read-only criteria and independently ran all ten tests; see [evidence/cold-replay-openhands.json](../evidence/cold-replay-openhands.json). This does not qualify autonomous scheduling or every external model.
 
 ## Official guidance
 

@@ -92,6 +92,18 @@
           "validation": "NOT_TESTED",
           "evidence": [],
           "limitations": "State-changing, requires explicit scope and live qualification."
+        },
+        {
+          "id": "openhands.connector-repository-scope",
+          "title": "Private MCP connector rejects out-of-scope conversation status requests",
+          "research": "NOT_TESTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/cold-replay-openhands.json"
+          ],
+          "limitations": "Only tested status lookup for a conversation in a different repository. Intentional denial is not proof of comprehensive access control; do not broaden permissions automatically."
         }
       ]
     },
@@ -184,14 +196,15 @@
         {
           "id": "github.cold-replay",
           "title": "Fresh-agent handoff from repository alone",
-          "research": "NOT_TESTED",
+          "research": "DOCUMENTED",
           "access": "VERIFIED",
           "implementation": "VERIFIED",
           "validation": "PASS",
           "evidence": [
-            "evidence/cold-replay-1.json"
+            "evidence/cold-replay-1.json",
+            "evidence/cold-replay-openhands.json"
           ],
-          "limitations": "Fresh delegated agent without parent conversation history, using GitHub read access. Independent external LLM platform, automatic between-session scheduling, and execution of substantive tasks from a new session remain unqualified."
+          "limitations": "Fresh delegated ChatGPT agent and separate OpenHands Cloud conversation using the free DeepSeek model qualified for read-only continuity. Autonomous scheduling, other models, and implementation tasks from fresh sessions remain unqualified."
         },
         {
           "id": "github.local-validation",

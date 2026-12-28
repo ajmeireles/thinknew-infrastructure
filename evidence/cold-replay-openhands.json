@@ -1,0 +1,21 @@
+{
+  "id": "cold-replay-openhands-2026-12-28",
+  "date": "2026-12-28",
+  "kind": "direct",
+  "environment": "OpenHands Cloud; new authorized conversation attached to this public repository, main; DeepSeek V4.1 Flash free profile",
+  "version": "aaa6d58b683e200087493b1c40c77256882c861f",
+  "observations": [
+    {
+      "capability": "github.cold-replay",
+      "outcome": "PASS",
+      "detail": "Sent only repository URL and documented read-only acceptance prompt. Agent identified exact HEAD, objective, restrictions, all catalogue capability states and evidence, current CI run 3, open Issues #3/#4/#5, no open PRs and next action #4 with #5 as fallback if #3 requires authority. It ran catalogue validation and all ten tests (10 passed), checked clean Git status and absence of bytecode artifacts. Coordinator inspected actual command results and completed report. Independent external platform read-only replay is qualified for this selected model and repository.",
+      "source": "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52194779026"
+    },
+    {
+      "capability": "openhands.connector-repository-scope",
+      "outcome": "PASS",
+      "detail": "Existing private connector returned 'Conversation outside the approved repository' when a status lookup was attempted for this newly authorized infrastructure conversation. It did not broaden its scope. Report was observed through OpenHands Cloud UI instead."
+    }
+  ],
+  "limitations": "One explicitly authorized new conversation; free model selected in UI. No external paid inference, repository edits or deployments requested. Conversation link, host-specific identifiers and raw logs intentionally omitted. A successful read-only replay does not validate autonomous scheduling, all models or writing tasks. Shallow checkout limits history inspection."
+}
