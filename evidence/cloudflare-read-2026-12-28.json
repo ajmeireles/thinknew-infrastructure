@@ -1,0 +1,15 @@
+{
+  "id": "cloudflare-read-2026-12-28",
+  "date": "2026-12-28",
+  "kind": "direct",
+  "environment": "Authorized connected Cloudflare MCP session; read-only API calls",
+  "version": "Connector OpenAPI contract observed on date; implementation version not exposed",
+  "observations": [
+    {
+      "capability": "cloudflare.mcp-read",
+      "outcome": "PASS",
+      "detail": "OpenAPI discovery and authenticated GET zone lookup and DNS record listing succeeded for an authorized target. Only sanitized outcome retained."
+    }
+  ],
+  "limitations": "No account configuration, identifiers or raw responses retained. No write, deployment, billing, runtime or tenant isolation qualification."
+}
