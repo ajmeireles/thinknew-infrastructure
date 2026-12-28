@@ -16,3 +16,7 @@ Next action: [Issue #4 — Consolidate OpenHands interface contracts](https://gi
 ## Increment: INF-007 / Cloudflare
 
 Bounded MCP zone and DNS read qualified; see [evidence](evidence/cloudflare-read-2026-12-28.json). Historical split deployment remains NOT_TESTED. Next action for this increment: qualify runtime and free-plan constraints for the requesting CMS project. Other open issues remain unchanged. CI validation pending on the proposed branch; no deployment or account changes authorized.
+
+## Reusable deployment qualification — 2026-12-28
+
+The approved next INF-007 scope is private DEV application deployment as a reusable infrastructure capability. See [interface inventory](docs/interfaces.md#reusable-cloudflare-application-deployment). Credential provisioning is blocked in the connected execution environment; complete hosted deployment, update and rollback remain NOT TESTED. Next action: establish a supported least-privilege credential provisioning contract without bypassing safety controls. No production changes or additional spending. Catalogue and CI reconciliation pending.
