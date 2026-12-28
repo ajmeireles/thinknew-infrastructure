@@ -1,0 +1,15 @@
+{
+  "id": "cloudflare-deployment-blocked-2026-12-28",
+  "date": "2026-12-28",
+  "kind": "reported",
+  "environment": "Prior connected execution observation recorded in interface inventory",
+  "version": "Provider documentation reviewed 2026-12-28; connector implementation version not exposed",
+  "observations": [
+    {
+      "capability": "cloudflare.application-deployment",
+      "outcome": "BLOCKED",
+      "detail": "The existing interface inventory records rejection of a combined credential creation and registration request before success could be established. This evidence preserves that reported blocker; no credential operation was repeated."
+    }
+  ],
+  "limitations": "Reported evidence only, derived from docs/interfaces.md. Credential provisioning, hosted deployment, update and rollback remain unverified. No private configuration or raw responses retained."
+}
