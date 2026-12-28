@@ -48,3 +48,7 @@ ChatGPT Sites/MCP, Cloudflare and Docker are inventory entries with separate qua
 Sources: [Cloudflare API](https://developers.cloudflare.com/api/), [Workers](https://developers.cloudflare.com/workers/).
 
 The connected MCP exposes identity, OpenAPI discovery and API execution. Discover exact contracts before execution. Authorized GET /zones (name filter) and GET /zones/{zone_id}/dns_records (pagination) succeeded on 2026-12-28; see [sanitized evidence](../evidence/cloudflare-read-2026-12-28.json). No write, deployment or cost qualification. Do not infer Workers plan from zone plan. Recover prior project evidence only as needed; retain provenance and keep private account configuration outside this public repository.
+
+### Workers Free documented constraints (2026-12-28)
+
+[Limits](https://developers.cloudflare.com/workers/platform/limits/): 64 MiB uncompressed bundle, 10 ms CPU/request, 128 MB memory, 100,000 requests/day. [September 2026 change](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/) removed compressed size limits. [Hyperdrive pricing](https://developers.cloudflare.com/hyperdrive/platform/pricing/): 100,000 database statements/day on Free; requires an existing database. These are documented limits, not runtime qualification or account entitlement verification. No paid activation.
