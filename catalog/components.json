@@ -185,11 +185,13 @@
           "id": "github.cold-replay",
           "title": "Fresh-agent handoff from repository alone",
           "research": "NOT_TESTED",
-          "access": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "validation": "NOT_TESTED",
-          "evidence": [],
-          "limitations": "Requires independent new-session replay."
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/cold-replay-1.json"
+          ],
+          "limitations": "Fresh delegated agent without parent conversation history, using GitHub read access. Independent external LLM platform, automatic between-session scheduling, and execution of substantive tasks from a new session remain unqualified."
         },
         {
           "id": "github.local-validation",

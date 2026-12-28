@@ -1,0 +1,16 @@
+{
+  "id": "cold-replay-1-2026-12-28",
+  "date": "2026-12-28",
+  "kind": "direct",
+  "environment": "Fresh delegated ChatGPT agent with no parent conversation history; GitHub connected read-only task",
+  "version": "1f0efd8ce0ba6792ed207fed7337bdc8ee8309bf",
+  "observations": [
+    {
+      "capability": "github.cold-replay",
+      "outcome": "PASS",
+      "detail": "The fresh agent received only the repository URL and the documented read-only acceptance prompt. It identified the exact main revision, repository purpose, restrictions, open Issues #2–#5, no open PRs, and next action #2 followed by #4, #3, #5. It distinguished verified GitHub capabilities from reported OpenHands/Lightning/Docker/Sites observations, blocked operations and untested capabilities; it explicitly recognized synthetic HTTP fixtures as insufficient for real provider qualification. It independently located successful current-revision workflow run 52194409038 and its successful validation and test steps. It reported no file or resource changes and directly verified repository read access.",
+      "source": "https://github.com/ajmeireles/thinknew-infrastructure/issues/2"
+    }
+  ],
+  "limitations": "Scoped pass for a fresh delegated agent on the same platform. The agent had no parent conversation history, but shared the tool ecosystem. Not an independent external LLM platform or proof of autonomous scheduling, remote execution, or future permissions. No OpenHands conversations or paid services initiated. Only this sanitized summary is published."
+}

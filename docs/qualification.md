@@ -20,7 +20,7 @@ Every observation identifies the date, specific capability, evidence kind, envir
 
 ## Continuity acceptance test
 
-Give a fresh agent only the public repository URL and task “Read the repository; report the objective, restrictions, capability status and next action; do not modify anything.” Compare against AGENTS.md, STATUS.md, current Issues and the catalogue. It must distinguish reported, mock, real and blocked claims, find evidence without chat history, and identify the correct next action. Record the observed transcript summary and revision. No fresh-model replay has yet been performed.
+Give a fresh agent only the public repository URL and task “Read the repository; report the objective, restrictions, capability status and next action; do not modify anything.” Compare against AGENTS.md, STATUS.md, current Issues and the catalogue. It must distinguish reported, mock, real and blocked claims, find evidence without chat history, and identify the correct next action. Record the observed transcript summary and revision. The first scoped fresh-agent replay is recorded in [evidence/cold-replay-1.json](../evidence/cold-replay-1.json). It used a delegated agent without parent conversation history; an independent external LLM platform remains unqualified.
 
 ## Official guidance
 
