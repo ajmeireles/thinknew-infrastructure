@@ -42,3 +42,9 @@ Use repository files, Issues, commits, PRs and workflow run results to maintain 
 ## Other platforms
 
 ChatGPT Sites/MCP, Cloudflare and Docker are inventory entries with separate qualification status. Their API/CLI inventory and private reuse prerequisites are pending; no deployment change authorized.
+
+## Cloudflare
+
+Sources: [Cloudflare API](https://developers.cloudflare.com/api/), [Workers](https://developers.cloudflare.com/workers/).
+
+The connected MCP exposes identity, OpenAPI discovery and API execution. Discover exact contracts before execution. Authorized GET /zones (name filter) and GET /zones/{zone_id}/dns_records (pagination) succeeded on 2026-12-28; see [sanitized evidence](../evidence/cloudflare-read-2026-12-28.json). No write, deployment or cost qualification. Do not infer Workers plan from zone plan. Recover prior project evidence only as needed; retain provenance and keep private account configuration outside this public repository.
