@@ -20,3 +20,7 @@ Bounded MCP zone and DNS read qualified; see [evidence](evidence/cloudflare-read
 ## Reusable deployment qualification — 2026-12-28
 
 The approved next INF-007 scope is private DEV application deployment as a reusable infrastructure capability. See [interface inventory](docs/interfaces.md#reusable-cloudflare-application-deployment). Credential provisioning is blocked in the connected execution environment; complete hosted deployment, update and rollback remain NOT TESTED. Next action: establish a supported least-privilege credential provisioning contract without bypassing safety controls. No production changes or additional spending. Catalogue and CI reconciliation pending.
+
+## Catalogue reconciliation — 2026-12-28
+
+The catalogue validator rejected the deployment capability because its BLOCKED state had no matching evidence. The existing reported provisioning blocker is now linked through [sanitized evidence](evidence/cloudflare-deployment-blocked-2026-12-28.json). No validator change or status promotion. Official Workers Builds configuration currently documents user-owned build tokens; granular Wrangler authorization documents account-owned tokens scoped to individual Workers. Compatibility of the native integration with the required restricted identity remains unverified. CI on the reconciled revision is pending. Next action: verify CI, then establish the supported least-privilege provisioning contract. No credential operations or provider changes in this increment.
