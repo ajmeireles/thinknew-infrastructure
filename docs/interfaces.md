@@ -52,3 +52,7 @@ The connected MCP exposes identity, OpenAPI discovery and API execution. Discove
 ### Workers Free documented constraints (2026-12-28)
 
 [Limits](https://developers.cloudflare.com/workers/platform/limits/): 64 MiB uncompressed bundle, 10 ms CPU/request, 128 MB memory, 100,000 requests/day. [September 2026 change](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/) removed compressed size limits. [Hyperdrive pricing](https://developers.cloudflare.com/hyperdrive/platform/pricing/): 100,000 database statements/day on Free; requires an existing database. These are documented limits, not runtime qualification or account entitlement verification. No paid activation.
+
+### Subsequent zone observation — 2026-12-28
+
+Read-only Cloudflare MCP zone lookup now returns `active` for the previously pending project domain, on Free Website plan. This confirms zone activation, not DNS record completeness, DNSSEC, Workers entitlement or application availability. No account changes or deployment performed.
