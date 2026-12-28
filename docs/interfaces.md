@@ -56,3 +56,8 @@ The connected MCP exposes identity, OpenAPI discovery and API execution. Discove
 ### Subsequent zone observation — 2026-12-28
 
 Read-only Cloudflare MCP zone lookup now returns `active` for the previously pending project domain, on Free Website plan. This confirms zone activation, not DNS record completeness, DNSSEC, Workers entitlement or application availability. No account changes or deployment performed.
+
+
+### Managed PostgreSQL candidate — Neon Free (2026-12-28)
+
+DOCUMENTED / NOT TESTED. Official https://neon.com/docs/introduction/plans and https://neon.com/pricing describe a permanent Free plan without a credit card, 100 CU-hours, 1 GB storage and 5 GB transfer per project, scale-to-zero after five minutes, and quota enforcement without automatic paid upgrade. Cloudflare documents recommended Hyperdrive integration at https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/neon/ using a direct non-pooled origin connection. Hyperdrive Free allows 100,000 statements/day. Prefer an EU region, dedicated synthetic DEV database and least-privilege roles; separate migration and runtime credentials. No account, project, connection or resource created. Hosted connectivity, cold-start behavior and entitlement remain unverified. Candidate only, not production selection.
