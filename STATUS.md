@@ -12,3 +12,7 @@ Scope: independent public infrastructure knowledge base. The commit containing t
 - Fresh-agent cold replay: PASS in both [delegated ChatGPT agent](evidence/cold-replay-1.json) and [external OpenHands Cloud / DeepSeek](evidence/cold-replay-openhands.json). OpenHands independently reproduced 10/10 tests and confirmed clean Git status; [CI run 3](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52194779026) passed on the inspected revision. Autonomous between-session scheduling remains NOT TESTED.
 
 Next action: [Issue #4 — Consolidate OpenHands interface contracts](https://github.com/ajmeireles/thinknew-infrastructure/issues/4). Then investigate Lightning access (Issue #3) when authorized; use Issue #5 (remaining interfaces) as the next unblocked fallback. The actual open Issues are the canonical work queue; inspect current CI and Issue state before proceeding.
+
+## Increment: INF-007 / Cloudflare
+
+Bounded MCP zone and DNS read qualified; see [evidence](evidence/cloudflare-read-2026-12-28.json). Historical split deployment remains NOT_TESTED. Next action for this increment: qualify runtime and free-plan constraints for the requesting CMS project. Other open issues remain unchanged. CI validation pending on the proposed branch; no deployment or account changes authorized.
