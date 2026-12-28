@@ -1,0 +1,22 @@
+{
+  "id": "github-run-1-2026-12-28",
+  "date": "2026-12-28",
+  "kind": "direct",
+  "environment": "Public repository, standard GitHub-hosted ubuntu-latest runner, Python 3.14.4",
+  "version": "f7794bde89d4ffb4049b452cd842101eae634232",
+  "observations": [
+    {
+      "capability": "github.hosted-runner",
+      "outcome": "PASS",
+      "detail": "Push-triggered workflow run 1 completed successfully; all steps passed. Job log confirms catalogue validation and 10 tests executed. Reproduce by running Infrastructure qualification against an authorized repository revision.",
+      "source": "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52194281824"
+    },
+    {
+      "capability": "github.connector",
+      "outcome": "PASS",
+      "detail": "Connected GitHub tool retrieved repository metadata, created tree and commit, advanced main, read back AGENTS.md, created Issues, retrieved workflow result, job steps and decoded logs.",
+      "source": "https://github.com/ajmeireles/thinknew-infrastructure/commit/f7794bde89d4ffb4049b452cd842101eae634232"
+    }
+  ],
+  "limitations": "Runner executes offline validation and synthetic HTTP fixtures only. Does not establish real provider access, autonomous model scheduling or future connector permissions. Repository creation itself used GitHub web UI because repository creation was not exposed by the connector. No workflow dispatch, private secrets, paid compute or model inference tested."
+}

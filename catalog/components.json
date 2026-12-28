@@ -161,21 +161,25 @@
           "id": "github.hosted-runner",
           "title": "Standard public GitHub Actions runner",
           "research": "DOCUMENTED",
-          "access": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "validation": "NOT_TESTED",
-          "evidence": [],
-          "limitations": "Workflow added; verify real run and persist result."
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/github-run-1.json"
+          ],
+          "limitations": "Standard hosted CI only; local fixture tests, no real external API calls."
         },
         {
           "id": "github.connector",
           "title": "Repository read/write via connected tools",
           "research": "DOCUMENTED",
-          "access": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "validation": "NOT_TESTED",
-          "evidence": [],
-          "limitations": "Current session access is verified separately after bootstrap; tool availability differs across sessions."
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/github-run-1.json"
+          ],
+          "limitations": "Read/write, Issues, and workflow result/log retrieval verified for this repository and session; repository creation used web UI. Dispatch and future session scope not qualified."
         },
         {
           "id": "github.cold-replay",

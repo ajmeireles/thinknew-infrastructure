@@ -2,11 +2,13 @@
 
 Date: 2026-12-28 (Europe/Lisbon).
 
-Scope: independent public infrastructure knowledge base. Initial repository created with a README; bootstrap introduces the catalogue, evidence, agent instructions and offline checks. The commit containing this file is the checkpoint revision.
+Scope: independent public infrastructure knowledge base. The commit containing this file is the current documentation checkpoint.
 
-- Local validation: see evidence/bootstrap.json.
-- GitHub-hosted runner execution and fresh-agent cold replay: pending until actual results are recorded.
-- Historical infrastructure observations: preserved with provenance, not promoted to independent live validation.
+- Catalogue, evidence, interface inventory, agent instructions and offline tests established.
+- Local tests: PASS (10 tests); see [bootstrap evidence](evidence/bootstrap.json).
+- Standard GitHub-hosted runner: PASS on baseline commit f7794bde89d4ffb4049b452cd842101eae634232; [run 1](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52194281824). Connected GitHub tool also retrieved job result and logs; see [evidence](evidence/github-run-1.json).
+- Historical infrastructure observations preserved separately; no new live provider qualification implied.
 - No production deployments, new remote tasks, credential changes or paid services approved by this baseline.
+- Fresh-agent cold replay and autonomous between-session operation remain NOT TESTED.
 
-Next action: qualify the GitHub-hosted runner; then verify a clean-session handoff and consolidate OpenHands interface research. Open GitHub Issues are the canonical work queue. Read current CI and Issue state before acting.
+Next action: [Issue #2 — Test fresh-agent operational continuity](https://github.com/ajmeireles/thinknew-infrastructure/issues/2). Then consolidate OpenHands contracts (Issue #4), investigate Lightning access (Issue #3), and inventory remaining interfaces (Issue #5). The actual open Issues are the canonical work queue; inspect current CI and Issue state before proceeding.
