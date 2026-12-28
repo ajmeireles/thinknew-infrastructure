@@ -73,3 +73,7 @@ Acceptance: least-privilege deployment identity; secure secret provisioning with
 Observed blocker: the connected execution environment rejected a combined token creation and registration request before success could be established. Token creation and registration remain unverified. Do not retry a blocked operation by circumventing safety controls. Investigate supported credential provisioning and native integration contracts. Never broaden permissions as a fallback.
 
 Expected incremental cost: zero, subject to verified free entitlements and quotas. Hosted application deployment, secret transfer, update and rollback remain NOT TESTED.
+
+### Native Builds readback — 2026-12-28
+
+Direct authenticated read-only checks confirmed an existing repository-connected trigger, matching user-owned build token, and disabled automatic builds and previews. Token policy inspection via the user token details endpoint returned HTTP 403. The scope of the existing credential therefore remains unverified in this session. No build, credential or configuration mutation was attempted. Official [Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) documents user-owned build tokens; [granular authorization](https://developers.cloudflare.com/workers/authorization/) documents account-owned tokens for scoped Wrangler automation. Do not enable native builds or broaden credentials until the required restricted identity is established.
