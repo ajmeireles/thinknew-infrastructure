@@ -68,3 +68,8 @@ Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for t
 - Key custody documentary CI #42 passed ([run](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52619055146)).
 - Candidate orchestration implementation: 13/13 synthetic adapter tests PASS locally (MOCK_PASS), 20/20 admission tests PASS. [Evidence](evidence/dev-backup-runner-2026-12-29.json). No live execution; only empty source media bucket supported.
 - Next action: qualify real PG17/age/S3 adapters and write quiescence, establish trusted usage coverage or separately approved bounded manual admission policy, and provision restricted credentials only for the protected runner. No actual durable backup, scheduled job, CMS build or additional spending.
+
+### Real tool boundary and fixture checkpoint — 2026-12-29
+
+- Prior backup runner push CI #44 passed. PO approved first bounded manual backup only after qualification and quota assessment; [authorization](https://github.com/ajmeireles/thinknew-infrastructure/commit/2dd9575eb7476d72cc5d6716d98fd0f0f2b79bb6).
+- Linux tool boundary tests: 7/7 PASS locally; 40/40 local tests total; [evidence](evidence/dev-backup-tool-boundaries-2026-12-29.json). Added a no-secret real PG17/age synthetic restore fixture on a standard public hosted runner, CI pending. S3 still simulated; live TLS, write quiescence, manual cost admission path and scoped credentials remain gated. No actual durable backup or schedule.

@@ -352,6 +352,18 @@
             "evidence/dev-backup-runner-2026-12-29.json"
           ],
           "limitations": "13 local synthetic-adapter tests; empty media only, no real provider adapter, age or pg_dump execution, actual restore or live admission. No live CLI or workflow."
+        },
+        {
+          "id": "cloudflare.backup-tool-boundaries",
+          "title": "Bounded PostgreSQL and age subprocess boundaries",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-tool-boundaries-2026-12-29.json"
+          ],
+          "limitations": "Seven real local subprocess/policy tests; version-matched PostgreSQL/age and isolated restoration fixture CI pending. No live TLS, S3, credentials, cost admission or deployment."
         }
       ]
     },
