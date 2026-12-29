@@ -56,3 +56,9 @@ Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for t
 - Isolated historical PostgreSQL recovery and separate private Standard R2 synthetic object recovery PASS; test resources cleaned up. Full encrypted durable backup sets and coherent cross-store recovery NOT CONFIGURED.
 - Offline backup-admission module: 20/20 local unit tests PASS; catalogue and CI verification pending for this revision. Proposed bounded cost thresholds documented; no provider hard cap implied. No new credential, live backup, schedule, production or paid upgrade.
 - Next action: qualify trustworthy usage coverage and private least-privilege S3/database/key custody, then implement the first bounded manual backup set. Preserve the existing release gates; no CMS build required.
+
+### Backup key custody — 2026-12-29
+
+- PO-reported recovery identity round-trip and exact comparison: REPORTED_PASS; [sanitized evidence](evidence/dev-backup-key-custody-2026-12-29.json). Remote synchronization and recovery on another device remain unverified.
+- Existing offline admission catalogue and tests passed in [push CI #40](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52588253381) and [PR CI #41](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52588260309) on `0fc56db56ed00da520a85e6a1ba22a87c39558f0`.
+- Next action: prepare and qualify a protected manual backup runner with age 1.4-compatible encryption; keep live execution blocked until trusted usage coverage or a separately approved bounded manual admission policy is established and restricted credentials are qualified. No actual durable backup or schedule yet. No CMS build required.

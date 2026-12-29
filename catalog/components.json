@@ -328,6 +328,18 @@
             "evidence/dev-backup-qualification-2026-12-29.json"
           ],
           "limitations": "Pure decision module with synthetic counters, not a live provider-cost adapter or actual backup runner. No provider-side hard billing cap."
+        },
+        {
+          "id": "cloudflare.backup-key-custody",
+          "title": "Operator-held DEV backup recovery key custody",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/dev-backup-key-custody-2026-12-29.json"
+          ],
+          "limitations": "PO reported exact byte comparison of a passphrase-encrypted recovery-key copy after decryption. Remote synchronization, independent device recovery and actual backup decryption remain unverified."
         }
       ]
     },

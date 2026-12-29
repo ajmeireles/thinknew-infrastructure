@@ -17,3 +17,7 @@ Official sources: [PostgreSQL 17 pg_dump](https://www.postgresql.org/docs/17/app
 ## Next gate
 
 Qualify trusted metrics coverage and the private credential/key custody arrangement with the PO. No live backup runner or schedule is enabled. Record actual data recovery, not just the provider upload. Retention and deletion require separate approved policy. An external/off-account second copy remains unqualified.
+
+### Recovery key custody checkpoint — 2026-12-29
+
+The PO reported a successful byte-for-byte comparison of the decrypted passphrase-encrypted recovery identity with the original local identity, using age 1.4.0. See [reported evidence](../evidence/dev-backup-key-custody-2026-12-29.json). The passphrase is kept separately in a password manager; only the public recipient is supplied to the writer. Remote synchronization and independent-device recovery are not verified. The runner must support the age 1.4 post-quantum recipient format; actual backup encryption and recovery are not yet qualified. Never publish the recipient configuration, private identity, or passphrase in this repository.
