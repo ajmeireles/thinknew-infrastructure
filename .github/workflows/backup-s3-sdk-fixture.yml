@@ -1,0 +1,28 @@
+name: Backup S3 SDK fixture
+on:
+  push:
+    branches: [docs/cloudflare-read-qualification]
+    paths:
+      - '.github/workflows/backup-s3-sdk-fixture.yml'
+      - 'scripts/backup_s3.py'
+      - 'tests/backup_s3_sdk_fixture.py'
+permissions:
+  contents: read
+jobs:
+  sdk-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned SDK fixture packages
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fixture-sdk"
+          "$RUNNER_TEMP/fixture-sdk/bin/python" -m pip install --disable-pip-version-check boto3==1.40.0 botocore==1.40.0
+      - name: Validate S3 SDK contract without network requests
+        env:
+          AWS_EC2_METADATA_DISABLED: 'true'
+          AWS_CONFIG_FILE: /dev/null
+          AWS_SHARED_CREDENTIALS_FILE: /dev/null
+        run: PYTHONPATH=. "$RUNNER_TEMP/fixture-sdk/bin/python" tests/backup_s3_sdk_fixture.py

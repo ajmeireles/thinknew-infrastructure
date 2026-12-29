@@ -73,3 +73,9 @@ Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for t
 
 - Prior backup runner push CI #44 passed. PO approved first bounded manual backup only after qualification and quota assessment; [authorization](https://github.com/ajmeireles/thinknew-infrastructure/commit/2dd9575eb7476d72cc5d6716d98fd0f0f2b79bb6).
 - Linux tool boundary tests: 7/7 PASS locally; 40/40 local tests total; [evidence](evidence/dev-backup-tool-boundaries-2026-12-29.json). Added a no-secret real PG17/age synthetic restore fixture on a standard public hosted runner, CI pending. S3 still simulated; live TLS, write quiescence, manual cost admission path and scoped credentials remain gated. No actual durable backup or schedule.
+
+### Real tools fixture PASS; S3 adapter candidate — 2026-12-29
+
+- Real PG17/age 1.4 PQ encryption, decryption, manifest verification and isolated synthetic database restore PASS; [fixture run](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52623060562). Direct CI #48 logs show catalogue and 50/50 tests PASS. [Evidence](evidence/dev-backup-real-tools-fixture-2026-12-29.json). Storage simulated, hosted TLS not tested.
+- S3 adapter candidate: 10/10 local synthetic client tests PASS (MOCK_PASS), [evidence](evidence/dev-backup-s3-adapter-2026-12-29.json); 50/50 tests in local subset. SDK-model fixture CI pending.
+- Next: qualify manual admission and enforce coherent write-free capture, then prepare protected live environment and restricted credentials. No actual backup, production deployment, schedule or paid upgrade.

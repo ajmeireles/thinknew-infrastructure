@@ -1,0 +1,19 @@
+{
+  "id": "dev-backup-real-tools-fixture-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "direct",
+  "environment": "Standard public GitHub-hosted runner; isolated PostgreSQL 17 container, synthetic data and fake storage",
+  "version": "PG17 and age 1.4.0",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-tool-boundaries",
+      "outcome": "PASS",
+      "detail": "Direct job log confirmed real PG17 custom dump, age PQ encrypt/decrypt, manifest validation and isolated PostgreSQL restore; all fixture steps passed. Infrastructure qualification CI #48 also passed 50 tests and catalogue."
+    }
+  ],
+  "limitations": "No real CMS data, hosted TLS, live R2, real recovery identity, provider credentials or cost admission. S3 was simulated.",
+  "references": [
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52623060562/job/162842206529",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52623060384/job/162842205750"
+  ]
+}

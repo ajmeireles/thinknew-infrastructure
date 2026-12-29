@@ -361,9 +361,22 @@
           "implementation": "VERIFIED",
           "validation": "PASS",
           "evidence": [
-            "evidence/dev-backup-tool-boundaries-2026-12-29.json"
+            "evidence/dev-backup-tool-boundaries-2026-12-29.json",
+            "evidence/dev-backup-real-tools-fixture-2026-12-29.json"
           ],
-          "limitations": "Seven real local subprocess/policy tests; version-matched PostgreSQL/age and isolated restoration fixture CI pending. No live TLS, S3, credentials, cost admission or deployment."
+          "limitations": "Seven local boundary tests and real PG17/age 1.4 PQ round-trip plus isolated restore passed in hosted fixture, with simulated storage and isolated Unix socket; live hosted TLS, provider credentials and cost admission not qualified."
+        },
+        {
+          "id": "cloudflare.backup-s3-adapter",
+          "title": "Bounded R2 S3 storage adapter",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "MOCK_PASS",
+          "evidence": [
+            "evidence/dev-backup-s3-adapter-2026-12-29.json"
+          ],
+          "limitations": "10 local synthetic-client tests. Pinned boto3 SDK Stubber CI pending; no live S3, signed request or real permissions/cost admission."
         }
       ]
     },

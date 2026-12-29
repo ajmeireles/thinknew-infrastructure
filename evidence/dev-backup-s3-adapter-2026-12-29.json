@@ -1,0 +1,19 @@
+{
+  "id": "dev-backup-s3-adapter-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "mock",
+  "environment": "Local Python 3.12 synthetic-client fixtures",
+  "version": "Python 3.12; boto3/botocore 1.40.0 contract (SDK fixture pending)",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-s3-adapter",
+      "outcome": "MOCK_PASS",
+      "detail": "10/10 local tests passed: independent keys/buckets, complete-empty listing, conditional create, ciphertext header, four-call limit, readback size/truncation and no overwrite. 50/50 local tests total."
+    }
+  ],
+  "limitations": "Synthetic SDK clients only; new pinned SDK Stubber workflow is not live R2 qualification. Credentials, cost gate, write quiescence and protected workflow not enabled.",
+  "references": [
+    "https://developers.cloudflare.com/r2/examples/aws/boto3/",
+    "https://developers.cloudflare.com/r2/api/s3/conditional-operations/"
+  ]
+}
