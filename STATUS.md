@@ -43,3 +43,7 @@ Reuse this checkpoint and linked evidence before repeating provider queries. Rec
 ### Established R2 baseline — PO clarification
 
 R2 is already activated on the account. The dedicated private Standard bucket `thinknew-cms-dev` exists; the official Payload R2 integration has passed disposable-environment qualification. Hosted application R2 operations remain NOT TESTED. Retain the established architecture; do not reopen R2 adoption, provisioning or storage selection absent a concrete defect or PO direction. Distinguish existing activation from incremental billable usage exposure. Investigate only the unresolved operational cost gate, not the already established service availability. Documentation CI #35 passed on `ceeecd60b806ec821df99c0dcd519a837c80c101` (run 52510539610). CI for this clarification pending.
+
+### Financial policy — PO clarification (2026-12-29)
+
+Prefer available free quotas. If a necessary operation cannot fit within the free allowance, report the reason, estimated incremental cost, billing basis and alternatives objectively to the PO before incurring additional expenditure. An absolute provider-side spending cap is not a prerequisite merely because a service has usage-based overages; assess expected usage and relevant remaining quota proportionately. This clarification supersedes earlier interpretations requiring a hard cap for R2 adoption. Existing release approvals and expenditure authorization gates remain unchanged.
