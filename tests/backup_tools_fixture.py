@@ -11,6 +11,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from scripts.backup_runner import run_backup
+from scripts.backup_live import DB_CHECK
 from scripts.backup_tools import BackupTools, bounded_output, pg_environment
 
 LIMIT = 64 * 1024 * 1024
@@ -61,7 +62,13 @@ def main():
     assert age and age_keygen
     pg('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-d', 'postgres', '-c', 'CREATE DATABASE fixture')
     pg('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-d', 'fixture', '-c',
-       "CREATE ROLE fixture_reader LOGIN; CREATE TABLE sample (id int PRIMARY KEY, message text NOT NULL); INSERT INTO sample VALUES (1, 'fixture-only'); GRANT USAGE ON SCHEMA public TO fixture_reader; GRANT SELECT ON sample TO fixture_reader;")
+       "CREATE ROLE fixture_reader LOGIN; CREATE TABLE sample (id int PRIMARY KEY, message text NOT NULL); INSERT INTO sample VALUES (1, 'fixture-only'); GRANT USAGE ON SCHEMA public TO fixture_reader; CREATE TABLE media (id int PRIMARY KEY); GRANT SELECT ON sample, media TO fixture_reader;")
+    guard = pg('psql', '-XAt', '-U', 'fixture_reader', '-d', 'fixture', '-c', DB_CHECK, stdout=subprocess.PIPE)
+    assert guard.stdout.strip() == b't'
+    pg('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-d', 'fixture', '-c', 'INSERT INTO media VALUES (1)')
+    guard = pg('psql', '-XAt', '-U', 'fixture_reader', '-d', 'fixture', '-c', DB_CHECK, stdout=subprocess.PIPE)
+    assert guard.stdout.strip() == b'f'
+    pg('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-d', 'fixture', '-c', 'DELETE FROM media')
     pg('createdb', 'restored')
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)

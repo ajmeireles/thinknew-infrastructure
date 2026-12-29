@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 from datetime import timezone
 from .backup_admission import admit
+from .backup_manual_admission import admit_first_manual
 
 
 class BackupRejected(Exception):
@@ -51,6 +52,18 @@ def run_backup(*, adapter, snapshot, plan, now, account_ref, billing_period,
     allowed, reason = admit(snapshot, plan, now=now, account_ref=account_ref,
                             billing_period=billing_period, backup_ref=backup_ref)
     require(allowed, reason)
+    return _run_admitted(adapter=adapter, plan=plan, now=now, set_id=set_id, recipient=recipient)
+
+
+def run_first_manual_backup(*, adapter, snapshot, plan, now, account_ref, billing_period, backup_ref, set_id, recipient):
+    """Separate one-off assessed path; does not assert telemetry completeness."""
+    allowed, reason = admit_first_manual(snapshot, plan, now=now, account_ref=account_ref,
+                                         billing_period=billing_period, backup_ref=backup_ref, set_id=set_id)
+    require(allowed, reason)
+    return _run_admitted(adapter=adapter, plan=plan, now=now, set_id=set_id, recipient=recipient)
+
+
+def _run_admitted(*, adapter, plan, now, set_id, recipient):
     require(isinstance(set_id, str) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', set_id) is not None, 'INVALID_SET_ID')
     require(isinstance(recipient, str) and recipient.startswith('age1pq') and recipient.isascii()
             and recipient.isalnum() and len(recipient) <= 4096, 'INVALID_RECIPIENT')

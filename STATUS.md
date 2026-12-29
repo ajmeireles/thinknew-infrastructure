@@ -79,3 +79,10 @@ Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for t
 - Real PG17/age 1.4 PQ encryption, decryption, manifest verification and isolated synthetic database restore PASS; [fixture run](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52623060562). Direct CI #48 logs show catalogue and 50/50 tests PASS. [Evidence](evidence/dev-backup-real-tools-fixture-2026-12-29.json). Storage simulated, hosted TLS not tested.
 - S3 adapter candidate: 10/10 local synthetic client tests PASS (MOCK_PASS), [evidence](evidence/dev-backup-s3-adapter-2026-12-29.json); 50/50 tests in local subset. SDK-model fixture CI pending.
 - Next: qualify manual admission and enforce coherent write-free capture, then prepare protected live environment and restricted credentials. No actual backup, production deployment, schedule or paid upgrade.
+
+### One-off manual execution candidate — 2026-12-29
+
+- Infrastructure CI #50 direct logs: 60/60 tests PASS and pinned SDK model fixture PASS (MOCK_PASS); [evidence](evidence/dev-backup-sdk-fixture-2026-12-29.json).
+- PO approved brief DEV-only maintenance. Exact Access application and database checked read-only; one email Allow, no bypass, media count zero. No policy/session mutation.
+- Added separate first-manual admission, restrictive DB and Access checks, and exact-tag protected workflow candidate. 17/17 new local decision tests PASS (67 local subset). [Evidence](evidence/dev-backup-manual-protection-2026-12-29.json). CI pending. No environment configured, tag created, credential provisioned, live backup, schedule or production change.
+- Next: verify CI, configure and verify the dedicated protected environment and scoped secrets; then fresh quota assessment and bounded maintenance/rollback. No maintenance until the job and rollback are ready.

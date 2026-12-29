@@ -6,6 +6,7 @@ on:
       - '.github/workflows/backup-tools-fixture.yml'
       - 'scripts/backup_tools.py'
       - 'scripts/backup_runner.py'
+      - 'scripts/backup_live.py'
       - 'tests/backup_tools_fixture.py'
 permissions:
   contents: read

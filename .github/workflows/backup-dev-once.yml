@@ -1,0 +1,68 @@
+name: Protected first DEV backup
+on:
+  push:
+    tags: [infra-dev-backup-20261229-01]
+permissions:
+  contents: read
+concurrency:
+  group: infra-dev-backup-once
+  cancel-in-progress: false
+jobs:
+  first-backup:
+    if: github.ref == 'refs/tags/infra-dev-backup-20261229-01' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: cms-backup-dev
+    steps:
+      - name: Require explicit protected arm
+        env:
+          BACKUP_ARMED: ${{ vars.BACKUP_ARMED }}
+        run: test "$BACKUP_ARMED" = true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install signed PostgreSQL 17 client
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/pgdg.asc"
+          curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc --output "$key"
+          actual=$(gpg --batch --show-keys --with-colons "$key" | awk -F: '$1=="fpr" {print $10; exit}')
+          test "$actual" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+          sudo install -m 0644 "$key" /usr/share/keyrings/thinknew-pgdg.asc
+          echo 'deb [signed-by=/usr/share/keyrings/thinknew-pgdg.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/thinknew-pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - name: Install version-pinned age and SDK (no live credentials)
+        env:
+          GOSUMDB: sum.golang.org
+          GOPROXY: https://proxy.golang.org
+          GONOSUMDB: ''
+          GOPRIVATE: ''
+          GOTOOLCHAIN: auto
+        run: |
+          set -euo pipefail
+          export GOBIN="$RUNNER_TEMP/backup-tools"
+          mkdir -p "$GOBIN"
+          go install filippo.io/age/cmd/age@v1.4.0
+          python3 -m venv "$RUNNER_TEMP/backup-sdk"
+          "$RUNNER_TEMP/backup-sdk/bin/python" -m pip install --disable-pip-version-check --no-deps \
+            boto3==1.40.0 botocore==1.40.0 jmespath==1.1.0 python-dateutil==2.9.0.post0 \
+            s3transfer==0.13.1 six==1.17.0 urllib3==2.8.1
+      - name: Execute one bounded protected backup
+        env:
+          BACKUP_ARMED: ${{ vars.BACKUP_ARMED }}
+          BACKUP_CONFIG: ${{ secrets.BACKUP_CONFIG }}
+          BACKUP_DB_PASSWORD: ${{ secrets.BACKUP_DB_PASSWORD }}
+          BACKUP_SOURCE_KEY: ${{ secrets.BACKUP_SOURCE_KEY }}
+          BACKUP_SOURCE_SECRET: ${{ secrets.BACKUP_SOURCE_SECRET }}
+          BACKUP_DEST_KEY: ${{ secrets.BACKUP_DEST_KEY }}
+          BACKUP_DEST_SECRET: ${{ secrets.BACKUP_DEST_SECRET }}
+          BACKUP_ACCESS_READ_TOKEN: ${{ secrets.BACKUP_ACCESS_READ_TOKEN }}
+          BACKUP_RECIPIENT: ${{ secrets.BACKUP_RECIPIENT }}
+          BACKUP_AGE_PATH: ${{ runner.temp }}/backup-tools/age
+          AWS_EC2_METADATA_DISABLED: 'true'
+          AWS_CONFIG_FILE: /dev/null
+          AWS_SHARED_CREDENTIALS_FILE: /dev/null
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/backup-sdk/bin/python" -m scripts.backup_live

@@ -374,9 +374,22 @@
           "implementation": "VERIFIED",
           "validation": "MOCK_PASS",
           "evidence": [
-            "evidence/dev-backup-s3-adapter-2026-12-29.json"
+            "evidence/dev-backup-s3-adapter-2026-12-29.json",
+            "evidence/dev-backup-sdk-fixture-2026-12-29.json"
           ],
-          "limitations": "10 local synthetic-client tests. Pinned boto3 SDK Stubber CI pending; no live S3, signed request or real permissions/cost admission."
+          "limitations": "Ten synthetic-client tests and pinned real SDK model validation with Stubber passed. No live R2, signed request or real permissions/cost admission."
+        },
+        {
+          "id": "cloudflare.backup-manual-protection",
+          "title": "One-off protected DEV backup admission and maintenance guard",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "MOCK_PASS",
+          "evidence": [
+            "evidence/dev-backup-manual-protection-2026-12-29.json"
+          ],
+          "limitations": "17 local guard tests, exact existing Access application and DEV DB read-only observations. Live policy update/revoke/restore, private environment and credentials not yet qualified. No live backup."
         }
       ]
     },
