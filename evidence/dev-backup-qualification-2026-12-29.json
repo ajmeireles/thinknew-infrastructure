@@ -1,0 +1,35 @@
+{
+  "id": "dev-backup-qualification-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "direct",
+  "environment": "Authorized protected DEV provider resources; separate local Python fixture tests",
+  "version": "DEV candidate CI 59; PostgreSQL 17; Python standard library",
+  "observations": [
+    {
+      "capability": "cloudflare.application-deployment",
+      "outcome": "PASS",
+      "detail": "Gated artifact upload, protected activation, version rollback and restoration, hosted bootstrap/login, media lifecycle, pages and anonymous Access denial observed. Temporary upload credential revoked; environment secret deletion reported by PO."
+    },
+    {
+      "capability": "cloudflare.r2-backup-recovery",
+      "outcome": "PASS",
+      "detail": "Separate private Standard backup bucket created. Synthetic 256-byte source copied to backup, source removed and absence checked, bytes restored and independently compared; both synthetic objects deleted and absence confirmed."
+    },
+    {
+      "capability": "cloudflare.backup-admission",
+      "outcome": "PASS",
+      "detail": "20/20 local unit tests of offline decision module passed; no provider credentials or network required."
+    },
+    {
+      "capability": "neon.dev-pitr",
+      "outcome": "PASS",
+      "detail": "Historical temporary branch recovered one deleted media row, same active-branch aggregates before and after exercise; temporary branch deleted and only original default branch remained."
+    }
+  ],
+  "limitations": "No actual durable PostgreSQL dump or real media backup, automated retention, billing enforcement, cross-account copy, production release, atomic cross-store recovery or live admission adapter. Provider usage telemetry may lag. Exact scope and sanitized operational evidence are in project PRs.",
+  "references": [
+    "https://github.com/ajmeireles/thinknew-cms/actions/runs/52570252471",
+    "https://github.com/ajmeireles/thinknew-infrastructure/pull/6#issuecomment-8194992954",
+    "https://github.com/ajmeireles/thinknew-infrastructure/pull/6#issuecomment-8195650640"
+  ]
+}

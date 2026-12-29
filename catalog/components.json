@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "components": [
     {
       "id": "openhands",
@@ -297,11 +297,59 @@
           "id": "cloudflare.application-deployment",
           "title": "Reproducible private application deployment",
           "research": "DOCUMENTED",
-          "access": "BLOCKED",
-          "implementation": "UNKNOWN",
-          "validation": "BLOCKED",
-          "evidence": ["evidence/cloudflare-deployment-blocked-2026-12-28.json"],
-          "limitations": "Connected credential provisioning request blocked; full deployment, update and rollback not tested. See docs/interfaces.md."
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Protected DEV version upload, activation, rollback and functional acceptance observed. Upload needed a separately approved time-limited account-scoped scripts permission; revoked after tests. Production, permanent restricted asset upload and independent recovery not qualified."
+        },
+        {
+          "id": "cloudflare.r2-backup-recovery",
+          "title": "Private separate-bucket DEV object recovery",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Live 256-byte synthetic fixture copied, deleted, restored byte-for-byte, cleaned up. Same-account failure, metadata, actual backup sets and scheduling not qualified."
+        },
+        {
+          "id": "cloudflare.backup-admission",
+          "title": "Offline bounded DEV backup admission gate",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Pure decision module with synthetic counters, not a live provider-cost adapter or actual backup runner. No provider-side hard billing cap."
+        }
+      ]
+    },
+    {
+      "id": "neon",
+      "title": "Neon PostgreSQL",
+      "sources": [
+        "https://neon.com/docs/introduction/branching",
+        "https://neon.com/docs/introduction/plans"
+      ],
+      "capabilities": [
+        {
+          "id": "neon.dev-pitr",
+          "title": "Isolated DEV point-in-time PostgreSQL recovery",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Recovered historical deleted Media row in a disposable separate branch, live branch unchanged; branch removed. No durable external dump or cross-store consistency qualification."
         }
       ]
     }

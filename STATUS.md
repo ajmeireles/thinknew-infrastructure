@@ -47,3 +47,12 @@ R2 is already activated on the account. The dedicated private Standard bucket `t
 ### Financial policy — PO clarification (2026-12-29)
 
 Prefer available free quotas. If a necessary operation cannot fit within the free allowance, report the reason, estimated incremental cost, billing basis and alternatives objectively to the PO before incurring additional expenditure. An absolute provider-side spending cap is not a prerequisite merely because a service has usage-based overages; assess expected usage and relevant remaining quota proportionately. This clarification supersedes earlier interpretations requiring a hard cap for R2 adoption. Existing release approvals and expenditure authorization gates remain unchanged.
+
+## Current operational checkpoint — protected DEV and backup foundation (2026-12-29)
+
+Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for the specifically qualified scope, without erasing history. [Sanitized evidence](evidence/dev-backup-qualification-2026-12-29.json) and [backup contract](docs/dev-backup.md).
+
+- Protected DEV release CI #59, version activation/rollback, hosted first-user/login, media lifecycle, content publication and anonymous access denial PASS. Temporary upload credential revoked; secret deletion PO-reported. Production readiness NOT TESTED.
+- Isolated historical PostgreSQL recovery and separate private Standard R2 synthetic object recovery PASS; test resources cleaned up. Full encrypted durable backup sets and coherent cross-store recovery NOT CONFIGURED.
+- Offline backup-admission module: 20/20 local unit tests PASS; catalogue and CI verification pending for this revision. Proposed bounded cost thresholds documented; no provider hard cap implied. No new credential, live backup, schedule, production or paid upgrade.
+- Next action: qualify trustworthy usage coverage and private least-privilege S3/database/key custody, then implement the first bounded manual backup set. Preserve the existing release gates; no CMS build required.
