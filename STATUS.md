@@ -62,3 +62,9 @@ Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for t
 - PO-reported recovery identity round-trip and exact comparison: REPORTED_PASS; [sanitized evidence](evidence/dev-backup-key-custody-2026-12-29.json). Remote synchronization and recovery on another device remain unverified.
 - Existing offline admission catalogue and tests passed in [push CI #40](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52588253381) and [PR CI #41](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52588260309) on `0fc56db56ed00da520a85e6a1ba22a87c39558f0`.
 - Next action: prepare and qualify a protected manual backup runner with age 1.4-compatible encryption; keep live execution blocked until trusted usage coverage or a separately approved bounded manual admission policy is established and restricted credentials are qualified. No actual durable backup or schedule yet. No CMS build required.
+
+### Offline backup runner candidate — 2026-12-29
+
+- Key custody documentary CI #42 passed ([run](https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52619055146)).
+- Candidate orchestration implementation: 13/13 synthetic adapter tests PASS locally (MOCK_PASS), 20/20 admission tests PASS. [Evidence](evidence/dev-backup-runner-2026-12-29.json). No live execution; only empty source media bucket supported.
+- Next action: qualify real PG17/age/S3 adapters and write quiescence, establish trusted usage coverage or separately approved bounded manual admission policy, and provision restricted credentials only for the protected runner. No actual durable backup, scheduled job, CMS build or additional spending.

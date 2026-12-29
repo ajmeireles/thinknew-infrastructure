@@ -340,6 +340,18 @@
             "evidence/dev-backup-key-custody-2026-12-29.json"
           ],
           "limitations": "PO reported exact byte comparison of a passphrase-encrypted recovery-key copy after decryption. Remote synchronization, independent device recovery and actual backup decryption remain unverified."
+        },
+        {
+          "id": "cloudflare.backup-runner",
+          "title": "Bounded manual DEV backup orchestration",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "MOCK_PASS",
+          "evidence": [
+            "evidence/dev-backup-runner-2026-12-29.json"
+          ],
+          "limitations": "13 local synthetic-adapter tests; empty media only, no real provider adapter, age or pg_dump execution, actual restore or live admission. No live CLI or workflow."
         }
       ]
     },

@@ -1,0 +1,20 @@
+{
+  "id": "dev-backup-runner-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "mock",
+  "environment": "Local Python 3.12 fixture-only execution",
+  "version": "Python standard library; age and PG17 interface contracts",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-runner",
+      "outcome": "MOCK_PASS",
+      "detail": "13 orchestration tests passed, including fail-closed admission, empty-media checks, archive and manifest, ciphertext-only upload path, single-attempt semantics, bounded readback comparison, sanitized errors and temporary cleanup. 20 existing admission tests also passed."
+    }
+  ],
+  "limitations": "Fake encryption and fake storage; no actual age, database dump, cloud credentials, live runner, write-quiescence implementation, billable operations or real backup. Nonempty media unsupported in first candidate.",
+  "references": [
+    "https://github.com/FiloSottile/age/releases/tag/v1.4.0",
+    "https://www.postgresql.org/docs/17/app-pgdump.html",
+    "https://developers.cloudflare.com/r2/api/s3/conditional-operations/"
+  ]
+}
