@@ -362,9 +362,10 @@
           "validation": "PASS",
           "evidence": [
             "evidence/dev-backup-tool-boundaries-2026-12-29.json",
-            "evidence/dev-backup-real-tools-fixture-2026-12-29.json"
+            "evidence/dev-backup-real-tools-fixture-2026-12-29.json",
+            "evidence/dev-backup-empty-media-archive-2026-12-30.json"
           ],
-          "limitations": "Seven local boundary tests and real PG17/age 1.4 PQ round-trip plus isolated restore passed in hosted fixture, with simulated storage and isolated Unix socket; live hosted TLS, provider credentials and cost admission not qualified."
+          "limitations": "Seven local boundary tests and real PG17/age 1.4 PQ round-trip plus isolated restore passed in hosted fixture, with simulated storage and isolated Unix socket; live hosted TLS, provider credentials and cost admission not qualified. Archive-level empty-media guard added: four local synthetic cases pass; real PG17 qualification pending. Not connected to the live runner."
         },
         {
           "id": "cloudflare.backup-s3-adapter",

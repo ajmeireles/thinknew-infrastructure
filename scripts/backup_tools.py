@@ -51,6 +51,23 @@ def bounded_output(argv, target, *, limit, env, timeout=120):
         raise BackupRejected("TOOL_FAILED") from None
 
 
+def empty_media_copy(sql):
+    """Recognize the exact empty public.media COPY stream from trusted PG17 tools.
+
+    A missing or ambiguous table is not evidence of emptiness. Never execute
+    extracted SQL; the input is bounded private output from pg_restore.
+    """
+    if not isinstance(sql, bytes):
+        return False
+    lines = sql.split(b"\n")
+    copies = [i for i, line in enumerate(lines) if line.startswith(b"COPY ")]
+    if len(copies) != 1 or any(line.startswith(b"INSERT ") for line in lines):
+        return False
+    i = copies[0]
+    return (re.fullmatch(rb"COPY public\.media \([^\r\n]+\) FROM stdin;", lines[i]) is not None
+            and lines[i + 1:i + 2] == [b"\\."])
+
+
 class BackupTools:
     def __init__(self, *, pg_dump, pg_restore, age, pg_env):
         self.pg_dump, self.pg_restore, self.age = map(str, (pg_dump, pg_restore, age))
@@ -83,6 +100,18 @@ class BackupTools:
         with tempfile.TemporaryDirectory() as work:
             bounded_output([self.pg_restore, "--list", str(path)], Path(work) / "toc", limit=MAX_JOB_BYTES, env=_environment())
         return True
+
+    def validate_empty_media_archive(self, path):
+        """Verify media emptiness in the actual consistent dump, not a later DB query.
+
+        Only an empty-media logical snapshot is supported; this is not proof
+        of an atomic physical R2 snapshot. No live execution is authorized here.
+        """
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / "media.sql"
+            bounded_output([self.pg_restore, "--data-only", "--schema=public", "--table=media",
+                            "--strict-names", str(path)], output, limit=MAX_JOB_BYTES, env=_environment())
+            return empty_media_copy(output.read_bytes())
 
     def encrypt(self, source, target, recipient, limit):
         require(isinstance(recipient, str) and recipient.startswith("age1pq") and recipient.isascii()

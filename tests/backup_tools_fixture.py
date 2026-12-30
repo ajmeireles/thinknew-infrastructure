@@ -41,7 +41,7 @@ class FixtureAdapter:
         self.tools.dump(path, limit)
 
     def validate_dump(self, path):
-        return self.tools.validate_dump(path)
+        return self.tools.validate_dump(path) and self.tools.validate_empty_media_archive(path)
 
     def encrypt(self, source, target, recipient, limit):
         self.tools.encrypt(source, target, recipient, limit)
@@ -75,13 +75,20 @@ def main():
         dump = root / 'pg_dump'
         restore = root / 'pg_restore'
         dump.write_text('#!/bin/sh\nif [ "$1" = --version ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_dump --version\nfi\nexec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_dump -U fixture_reader -d fixture "$@"\n')
-        restore.write_text('#!/bin/sh\nif [ "$1" = --list ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore --list < "$2"\nfi\nexec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$@"\n')
+        restore.write_text('#!/bin/sh\nif [ "$1" = --list ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore --list < "$2"\nfi\nif [ "$1" = --data-only ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$1" "$2" "$3" "$4" < "$5"\nfi\nexec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$@"\n')
         dump.chmod(0o700)
         restore.chmod(0o700)
         # The fixture wrappers use isolated Unix sockets, not the live TLS path.
         tools = BackupTools(pg_dump=dump, pg_restore=restore, age=age,
                             pg_env=pg_environment(host='fixture.invalid', port=5432, database='fixture', user='fixture_reader', password='synthetic'))
         tools.verify_versions()
+        # A later live zero-count is insufficient: this archive contained media.
+        pg('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-d', 'fixture', '-c', 'INSERT INTO media VALUES (2)')
+        nonempty = root / 'nonempty.dump'
+        tools.dump(nonempty, LIMIT)
+        pg('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-d', 'fixture', '-c', 'DELETE FROM media')
+        assert not tools.validate_empty_media_archive(nonempty)
+        nonempty.unlink()
         identity = root / 'identity'
         subprocess.run([age_keygen, '-o', str(identity)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=30)
         recipient = subprocess.run([age_keygen, '-y', str(identity)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=30).stdout.decode('ascii').strip()
@@ -110,7 +117,7 @@ def main():
             pg('pg_restore', '--exit-on-error', '--no-owner', '--no-acl', '-d', 'restored', stdin=stream)
         outcome = pg('psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-d', 'restored', '-c', 'SELECT id, message FROM sample', stdout=subprocess.PIPE)
         assert outcome.stdout.strip() == b'1|fixture-only'
-    print('PASS: real PG17 dump, age 1.4 PQ encrypt/decrypt, manifest validation and isolated PostgreSQL restore (mock storage)')
+    print('PASS: real PG17 dump, archive media guard (empty/nonempty), age 1.4 PQ encrypt/decrypt, manifest validation and isolated PostgreSQL restore (mock storage)')
 
 
 if __name__ == '__main__':

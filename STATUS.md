@@ -86,3 +86,9 @@ Supersedes earlier BLOCKED/NOT TESTED deployment and recovery observations for t
 - PO approved brief DEV-only maintenance. Exact Access application and database checked read-only; one email Allow, no bypass, media count zero. No policy/session mutation.
 - Added separate first-manual admission, restrictive DB and Access checks, and exact-tag protected workflow candidate. 17/17 new local decision tests PASS (67 local subset). [Evidence](evidence/dev-backup-manual-protection-2026-12-29.json). CI pending. No environment configured, tag created, credential provisioned, live backup, schedule or production change.
 - Next: verify CI, configure and verify the dedicated protected environment and scoped secrets; then fresh quota assessment and bounded maintenance/rollback. No maintenance until the job and rollback are ready.
+
+### Empty-media archive guard — 2026-12-30
+
+- Post-maintenance email OTP delivery and authenticated access recovered without a configuration change; separate live backup remains pending. Do not start another Access maintenance window merely to retry the pipeline.
+- Added a candidate archive-level guard to inspect the actual PG17 dump for an empty public.media COPY stream, with fail-closed synthetic tests. The isolated fixture now also tests a dump containing media after the live table becomes empty. Local subset: 71/71 PASS; catalogue validation PASS. Real PG17 CI pending. [Evidence](evidence/dev-backup-empty-media-archive-2026-12-30.json).
+- Next action: verify real fixture CI and decide whether the narrowed logical empty-media scope is acceptable. Then integrate and separately authorize a protected capture without Access revocation; preserve the limits, original tagged run disarmed, no production or credential changes. Physical cross-store snapshots with media still require an enforced coherence protocol.

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from scripts.backup_runner import BackupRejected
-from scripts.backup_tools import bounded_output, pg_environment
+from scripts.backup_tools import bounded_output, empty_media_copy, pg_environment
 
 
 class ToolBoundaryTests(unittest.TestCase):
@@ -49,3 +49,19 @@ class ToolBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(BackupRejected, 'TOOL_FAILED'):
             bounded_output([sys.executable, '-c', 'import time; time.sleep(2)'], self.path, limit=100, env={}, timeout=0.1)
         self.assertFalse(self.path.exists())
+
+    def test_empty_media_archive_copy(self):
+        self.assertTrue(empty_media_copy(b'-- fixture\nCOPY public.media (id, filename) FROM stdin;\n\\.\n\n'))
+
+    def test_media_archive_nonempty(self):
+        self.assertFalse(empty_media_copy(b'COPY public.media (id) FROM stdin;\n1\n\\.\n'))
+
+    def test_media_archive_missing_or_wrong_table(self):
+        for value in (b'-- no table\n', b'COPY public.other (id) FROM stdin;\n\\.\n', b'COPY other.media (id) FROM stdin;\n\\.\n'):
+            self.assertFalse(empty_media_copy(value))
+
+    def test_media_archive_ambiguous_or_truncated(self):
+        header = b'COPY public.media (id) FROM stdin;\n'
+        for value in (header, header + b'\\.\n' + header + b'\\.\n',
+                      header + b'\\.\nINSERT INTO public.media VALUES (1);\n', 'not bytes'):
+            self.assertFalse(empty_media_copy(value))
