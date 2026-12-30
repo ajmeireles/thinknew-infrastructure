@@ -337,9 +337,10 @@
           "implementation": "REPORTED",
           "validation": "REPORTED_PASS",
           "evidence": [
-            "evidence/dev-backup-key-custody-2026-12-29.json"
+            "evidence/dev-backup-key-custody-2026-12-29.json",
+            "evidence/dev-backup-operator-restore-2026-12-30.json"
           ],
-          "limitations": "PO reported exact byte comparison of a passphrase-encrypted recovery-key copy after decryption. Remote synchronization, independent device recovery and actual backup decryption remain unverified."
+          "limitations": "PO-reported encrypted recovery-key copy byte match and successful real backup decryption with local identity. Remote synchronization and independent-device recovery remain unverified."
         },
         {
           "id": "cloudflare.backup-runner",
@@ -363,9 +364,10 @@
           "evidence": [
             "evidence/dev-backup-tool-boundaries-2026-12-29.json",
             "evidence/dev-backup-real-tools-fixture-2026-12-29.json",
-            "evidence/dev-backup-empty-media-archive-2026-12-30.json"
+            "evidence/dev-backup-empty-media-archive-2026-12-30.json",
+            "evidence/dev-backup-live-2026-12-30.json"
           ],
-          "limitations": "Seven local boundary tests and real PG17/age 1.4 PQ round-trip plus isolated restore passed in hosted fixture, with simulated storage and isolated Unix socket; live hosted TLS, provider credentials and cost admission not qualified. Archive-level empty-media guard added: four local synthetic cases pass; real PG17 qualification pending. Not connected to the live runner. Initial real archive guard failed at pg_restore invocation; explicit --file=- correction and contract test added, real requalification pending."
+          "limitations": "Real PG17/age 1.4 PQ round-trip plus isolated restore and archive media guards passed in hosted fixture, after correction of explicit pg_restore output. Live one-off execution also passed. Full media/coherent recovery not qualified."
         },
         {
           "id": "cloudflare.backup-s3-adapter",
@@ -389,9 +391,34 @@
           "validation": "MOCK_PASS",
           "evidence": [
             "evidence/dev-backup-manual-protection-2026-12-29.json",
-            "evidence/dev-backup-logical-candidate-2026-12-30.json"
+            "evidence/dev-backup-logical-candidate-2026-12-30.json",
+            "evidence/dev-backup-live-2026-12-30.json"
           ],
-          "limitations": "17 local guard tests, exact existing Access application and DEV DB read-only observations. Live policy update/revoke/restore, private environment and credentials not yet qualified. No live backup. Successor logical empty-media route added with distinct exact tag and manifest scope, synthetic tests passed; real PG17 qualification pending; no live capture."
+          "limitations": "Original maintenance capture not qualified: rehearsal aborted and original Access restored. Successor logical route qualified separately; see cloudflare.backup-live-logical. No general maintenance or atomic R2 snapshot qualification."
+        },
+        {
+          "id": "cloudflare.backup-live-logical",
+          "title": "Protected one-off logical empty-media DEV backup",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-live-2026-12-30.json"
+          ],
+          "limitations": "Real PG17 logical dump with no committed media, two complete empty R2 lists, encryption, conditional upload and matching readback; protected arm reset. Not atomic R2 snapshot; no scheduled retention, cross-account copy, full media or production qualification. Quota estimates lag; not hard cost cap."
+        },
+        {
+          "id": "cloudflare.backup-operator-restore",
+          "title": "Operator recovery of real logical empty-media DEV backup",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/dev-backup-operator-restore-2026-12-30.json"
+          ],
+          "limitations": "PO terminal evidence: SHA256, key decryption, manifest and real PG17 isolated restore, counts verified. Application boot not tested; cleanup confirmation pending. No independent-device or full media recovery."
         }
       ]
     },
