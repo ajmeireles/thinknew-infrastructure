@@ -1,0 +1,31 @@
+{
+  "id": "dev-backup-live-2026-12-30",
+  "date": "2026-12-30",
+  "kind": "direct",
+  "environment": "Standard GitHub-hosted runner; direct GitHub logs and read-only Cloudflare control-plane object listing",
+  "version": "PostgreSQL 17, age 1.4.0",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-tool-boundaries",
+      "outcome": "PASS",
+      "detail": "CI #57 91 tests passed; real PG17 archive empty/nonempty guard, age PQ round-trip, manifest and isolated restore passed in fixture #4."
+    },
+    {
+      "capability": "cloudflare.backup-manual-protection",
+      "outcome": "PASS",
+      "detail": "Exact successor tag; sole required PO reviewer, no admin bypass, old waiting run cancelled; after successful job protected arm set false and verified. Original maintenance route not qualified."
+    },
+    {
+      "capability": "cloudflare.backup-live-logical",
+      "outcome": "PASS",
+      "detail": "Protected job successfully uploaded encrypted 575227-byte logical empty-media backup, ciphertext SHA256 readback matched. Independent R2 listing confirms the expected object and size. Account-wide preflight estimated 16473-byte peak and 73 operations; no provider hard cap."
+    }
+  ],
+  "limitations": "Actual run passed at 10:18:52 UTC; no production change, retry, Access policy change, or paid upgrade. Not atomic R2 snapshot, full media backup, independent off-account backup, or app restore. Original maintenance rehearsal aborted; telemetry lag remains.",
+  "references": [
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52727662776/job/163188924785",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52727662770/job/163188924226",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52728090939/job/163190378922",
+    "https://github.com/ajmeireles/thinknew-infrastructure/pull/6#issuecomment-8217714993"
+  ]
+}

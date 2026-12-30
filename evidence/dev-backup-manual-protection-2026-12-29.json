@@ -1,0 +1,20 @@
+{
+  "id": "dev-backup-manual-protection-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "mock",
+  "environment": "Local Python 3.12 decision fixtures plus bounded read-only provider observations",
+  "version": "PG17, age 1.4.0, Cloudflare Access API",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-manual-protection",
+      "outcome": "MOCK_PASS",
+      "detail": "17/17 new decision/maintenance tests passed; 67 local subset tests total. Direct read confirmed exactly one DEV self-hosted application, single email Allow policy, one matching public destination, no preflight bypass; database read confirmed PG17, one public schema, zero media and modest logical size. PO authorized brief DEV maintenance."
+    }
+  ],
+  "limitations": "No policy mutation, session revocation, actual write-drain proof, credential creation, private environment or tag yet. Synthetic tests only for new guards; the guarded real PG fixture is pending CI.",
+  "references": [
+    "https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/",
+    "https://developers.cloudflare.com/cloudflare-one/access-controls/policies/",
+    "https://www.postgresql.org/download/linux/ubuntu/"
+  ]
+}

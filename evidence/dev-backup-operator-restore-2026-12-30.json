@@ -1,0 +1,24 @@
+{
+  "id": "dev-backup-operator-restore-2026-12-30",
+  "date": "2026-12-30",
+  "kind": "reported",
+  "environment": "PO macOS terminal, isolated disposable PostgreSQL 17 Docker container with network disabled and no published ports",
+  "version": "PostgreSQL 17, age 1.4.0",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-key-custody",
+      "outcome": "REPORTED_PASS",
+      "detail": "Operator local private identity decrypted actual downloaded ciphertext; no identity or private data supplied to agent."
+    },
+    {
+      "capability": "cloudflare.backup-operator-restore",
+      "outcome": "REPORTED_PASS",
+      "detail": "Ciphertext SHA256 matched verified live job; archive members, manifest set ID, PG17 major, database bytes and SHA256 verified; pg_restore with exit-on-error and single transaction succeeded. Synthetic DEV collection counts users=1, pages=1, posts=0, media=0."
+    }
+  ],
+  "limitations": "PO-reported terminal evidence, not independently replayed. Cleanup confirmation pending. Application start on restored data, independent key recovery device and nonempty media recovery not tested.",
+  "references": [
+    "https://github.com/ajmeireles/thinknew-infrastructure/pull/6#issuecomment-8218471843",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52728090939/job/163190378922"
+  ]
+}

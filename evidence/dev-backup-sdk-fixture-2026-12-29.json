@@ -1,0 +1,19 @@
+{
+  "id": "dev-backup-sdk-fixture-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "mock",
+  "environment": "Standard public GitHub-hosted runner; pinned boto3/botocore Stubber",
+  "version": "boto3/botocore 1.40.0",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-s3-adapter",
+      "outcome": "MOCK_PASS",
+      "detail": "Direct job logs show conditional PUT and bounded GET SDK model fixture PASS. Infrastructure CI #50 catalogue and 60/60 tests PASS."
+    }
+  ],
+  "limitations": "No provider network requests or real credentials.",
+  "references": [
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52623845940/job/162844861073",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52623845783/job/162844860938"
+  ]
+}

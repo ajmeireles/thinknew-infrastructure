@@ -1,0 +1,20 @@
+{
+  "id": "dev-backup-tool-boundaries-2026-12-29",
+  "date": "2026-12-29",
+  "kind": "direct",
+  "environment": "Local Linux Python 3.12; synthetic child processes",
+  "version": "Python 3.12, Linux prlimit",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-tool-boundaries",
+      "outcome": "PASS",
+      "detail": "7/7 local boundary tests passed: explicit libpq TLS/read-only settings, pooled host rejection, private file mode, no overwrite, output-size limit, sanitized failure and timeout. 40/40 local tests total."
+    }
+  ],
+  "limitations": "Actual PG17/age fixture not yet executed at publication; CI added with isolated PostgreSQL container, version-pinned age build, disposable key, fake storage and restoration. No real provider access or CMS data.",
+  "references": [
+    "https://www.postgresql.org/docs/17/libpq-connect.html",
+    "https://www.postgresql.org/docs/17/app-pgdump.html",
+    "https://github.com/FiloSottile/age/releases/tag/v1.4.0"
+  ]
+}

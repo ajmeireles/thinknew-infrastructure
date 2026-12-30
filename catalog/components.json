@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "components": [
     {
       "id": "openhands",
@@ -280,6 +280,167 @@
             "evidence/history-2026-12-27.json"
           ],
           "limitations": "User-reported topology only; no connectivity or cost validation."
+        },
+        {
+          "id": "cloudflare.mcp-read",
+          "title": "Authenticated MCP zone and DNS read",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/cloudflare-read-2026-12-28.json"
+          ],
+          "limitations": "Bounded authorized read only; write permissions, other products and future sessions not qualified."
+        },
+        {
+          "id": "cloudflare.application-deployment",
+          "title": "Reproducible private application deployment",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Protected DEV version upload, activation, rollback and functional acceptance observed. Upload needed a separately approved time-limited account-scoped scripts permission; revoked after tests. Production, permanent restricted asset upload and independent recovery not qualified."
+        },
+        {
+          "id": "cloudflare.r2-backup-recovery",
+          "title": "Private separate-bucket DEV object recovery",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Live 256-byte synthetic fixture copied, deleted, restored byte-for-byte, cleaned up. Same-account failure, metadata, actual backup sets and scheduling not qualified."
+        },
+        {
+          "id": "cloudflare.backup-admission",
+          "title": "Offline bounded DEV backup admission gate",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Pure decision module with synthetic counters, not a live provider-cost adapter or actual backup runner. No provider-side hard billing cap."
+        },
+        {
+          "id": "cloudflare.backup-key-custody",
+          "title": "Operator-held DEV backup recovery key custody",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/dev-backup-key-custody-2026-12-29.json",
+            "evidence/dev-backup-operator-restore-2026-12-30.json"
+          ],
+          "limitations": "PO-reported encrypted recovery-key copy byte match and successful real backup decryption with local identity. Remote synchronization and independent-device recovery remain unverified."
+        },
+        {
+          "id": "cloudflare.backup-runner",
+          "title": "Bounded manual DEV backup orchestration",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "MOCK_PASS",
+          "evidence": [
+            "evidence/dev-backup-runner-2026-12-29.json"
+          ],
+          "limitations": "13 local synthetic-adapter tests; empty media only, no real provider adapter, age or pg_dump execution, actual restore or live admission. No live CLI or workflow."
+        },
+        {
+          "id": "cloudflare.backup-tool-boundaries",
+          "title": "Bounded PostgreSQL and age subprocess boundaries",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-tool-boundaries-2026-12-29.json",
+            "evidence/dev-backup-real-tools-fixture-2026-12-29.json",
+            "evidence/dev-backup-empty-media-archive-2026-12-30.json",
+            "evidence/dev-backup-live-2026-12-30.json"
+          ],
+          "limitations": "Real PG17/age 1.4 PQ round-trip plus isolated restore and archive media guards passed in hosted fixture, after correction of explicit pg_restore output. Live one-off execution also passed. Full media/coherent recovery not qualified."
+        },
+        {
+          "id": "cloudflare.backup-s3-adapter",
+          "title": "Bounded R2 S3 storage adapter",
+          "research": "DOCUMENTED",
+          "access": "UNKNOWN",
+          "implementation": "VERIFIED",
+          "validation": "MOCK_PASS",
+          "evidence": [
+            "evidence/dev-backup-s3-adapter-2026-12-29.json",
+            "evidence/dev-backup-sdk-fixture-2026-12-29.json"
+          ],
+          "limitations": "Ten synthetic-client tests and pinned real SDK model validation with Stubber passed. No live R2, signed request or real permissions/cost admission."
+        },
+        {
+          "id": "cloudflare.backup-manual-protection",
+          "title": "One-off protected DEV backup admission and maintenance guard",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "MOCK_PASS",
+          "evidence": [
+            "evidence/dev-backup-manual-protection-2026-12-29.json",
+            "evidence/dev-backup-logical-candidate-2026-12-30.json",
+            "evidence/dev-backup-live-2026-12-30.json"
+          ],
+          "limitations": "Original maintenance capture not qualified: rehearsal aborted and original Access restored. Successor logical route qualified separately; see cloudflare.backup-live-logical. No general maintenance or atomic R2 snapshot qualification."
+        },
+        {
+          "id": "cloudflare.backup-live-logical",
+          "title": "Protected one-off logical empty-media DEV backup",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-live-2026-12-30.json"
+          ],
+          "limitations": "Real PG17 logical dump with no committed media, two complete empty R2 lists, encryption, conditional upload and matching readback; protected arm reset. Not atomic R2 snapshot; no scheduled retention, cross-account copy, full media or production qualification. Quota estimates lag; not hard cost cap."
+        },
+        {
+          "id": "cloudflare.backup-operator-restore",
+          "title": "Operator recovery of real logical empty-media DEV backup",
+          "research": "DOCUMENTED",
+          "access": "REPORTED",
+          "implementation": "REPORTED",
+          "validation": "REPORTED_PASS",
+          "evidence": [
+            "evidence/dev-backup-operator-restore-2026-12-30.json"
+          ],
+          "limitations": "PO terminal evidence: SHA256, key decryption, manifest and real PG17 isolated restore, counts verified. Application boot not tested; cleanup confirmation pending. No independent-device or full media recovery."
+        }
+      ]
+    },
+    {
+      "id": "neon",
+      "title": "Neon PostgreSQL",
+      "sources": [
+        "https://neon.com/docs/introduction/branching",
+        "https://neon.com/docs/introduction/plans"
+      ],
+      "capabilities": [
+        {
+          "id": "neon.dev-pitr",
+          "title": "Isolated DEV point-in-time PostgreSQL recovery",
+          "research": "DOCUMENTED",
+          "access": "VERIFIED",
+          "implementation": "VERIFIED",
+          "validation": "PASS",
+          "evidence": [
+            "evidence/dev-backup-qualification-2026-12-29.json"
+          ],
+          "limitations": "Recovered historical deleted Media row in a disposable separate branch, live branch unchanged; branch removed. No durable external dump or cross-store consistency qualification."
         }
       ]
     }

@@ -1,0 +1,19 @@
+{
+  "id": "dev-backup-empty-media-archive-2026-12-30",
+  "date": "2026-12-30",
+  "kind": "direct",
+  "environment": "Local Linux Python 3.12; synthetic COPY-stream cases",
+  "version": "PostgreSQL 17 tool contract, Python 3.12",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-tool-boundaries",
+      "outcome": "PASS",
+      "detail": "Four added local unit tests passed; 71/71 available local subset tests passed. Exact empty COPY accepted; nonempty, missing, wrong, ambiguous, truncated and INSERT streams rejected. Existing hosted fixture updated to exercise the actual archive; real PG17 execution pending."
+    }
+  ],
+  "limitations": "No real PostgreSQL tooling in the local executor, no live database data, no live execution, no provider mutation. Archive media guard qualifies a logical empty-media snapshot only, not a simultaneous physical R2 snapshot. Existing protected live workflow unchanged and disarmed.",
+  "references": [
+    "https://www.postgresql.org/docs/17/app-pgdump.html",
+    "https://www.postgresql.org/docs/17/app-pgrestore.html"
+  ]
+}

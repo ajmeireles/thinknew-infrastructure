@@ -1,0 +1,51 @@
+name: Backup tools fixture
+on:
+  push:
+    branches: [docs/cloudflare-read-qualification]
+    paths:
+      - '.github/workflows/backup-tools-fixture.yml'
+      - 'scripts/backup_tools.py'
+      - 'scripts/backup_runner.py'
+      - 'scripts/backup_live.py'
+      - 'tests/backup_tools_fixture.py'
+permissions:
+  contents: read
+jobs:
+  real-tools-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install version-pinned age via Go checksum database
+        env:
+          GOSUMDB: sum.golang.org
+          GOPROXY: https://proxy.golang.org
+          GONOSUMDB: ''
+          GOPRIVATE: ''
+          GOTOOLCHAIN: auto
+        run: |
+          set -euo pipefail
+          export GOBIN="$RUNNER_TEMP/fixture-tools"
+          mkdir -p "$GOBIN"
+          go install filippo.io/age/cmd/age@v1.4.0 filippo.io/age/cmd/age-keygen@v1.4.0
+          echo "$GOBIN" >> "$GITHUB_PATH"
+      - name: Start isolated PostgreSQL 17 fixture
+        run: |
+          set -euo pipefail
+          docker run --detach --name thinknew-backup-pg-fixture --network none \
+            -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
+          for i in $(seq 1 60); do
+            if docker exec -u postgres thinknew-backup-pg-fixture pg_isready -U postgres >/dev/null 2>&1; then
+              sleep 3
+              if docker exec -u postgres thinknew-backup-pg-fixture pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Real dump, encrypt, decrypt and restore fixture
+        run: PYTHONPATH=. python3 tests/backup_tools_fixture.py
+      - name: Remove isolated fixture
+        if: always()
+        run: docker rm -f thinknew-backup-pg-fixture >/dev/null 2>&1 || true

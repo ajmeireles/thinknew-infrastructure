@@ -42,3 +42,38 @@ Use repository files, Issues, commits, PRs and workflow run results to maintain 
 ## Other platforms
 
 ChatGPT Sites/MCP, Cloudflare and Docker are inventory entries with separate qualification status. Their API/CLI inventory and private reuse prerequisites are pending; no deployment change authorized.
+
+## Cloudflare
+
+Sources: [Cloudflare API](https://developers.cloudflare.com/api/), [Workers](https://developers.cloudflare.com/workers/).
+
+The connected MCP exposes identity, OpenAPI discovery and API execution. Discover exact contracts before execution. Authorized GET /zones (name filter) and GET /zones/{zone_id}/dns_records (pagination) succeeded on 2026-12-28; see [sanitized evidence](../evidence/cloudflare-read-2026-12-28.json). No write, deployment or cost qualification. Do not infer Workers plan from zone plan. Recover prior project evidence only as needed; retain provenance and keep private account configuration outside this public repository.
+
+### Workers Free documented constraints (2026-12-28)
+
+[Limits](https://developers.cloudflare.com/workers/platform/limits/): 64 MiB uncompressed bundle, 10 ms CPU/request, 128 MB memory, 100,000 requests/day. [September 2026 change](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/) removed compressed size limits. [Hyperdrive pricing](https://developers.cloudflare.com/hyperdrive/platform/pricing/): 100,000 database statements/day on Free; requires an existing database. These are documented limits, not runtime qualification or account entitlement verification. No paid activation.
+
+### Subsequent zone observation — 2026-12-28
+
+Read-only Cloudflare MCP zone lookup now returns `active` for the previously pending project domain, on Free Website plan. This confirms zone activation, not DNS record completeness, DNSSEC, Workers entitlement or application availability. No account changes or deployment performed.
+
+
+### Managed PostgreSQL candidate — Neon Free (2026-12-28)
+
+DOCUMENTED / NOT TESTED. Official https://neon.com/docs/introduction/plans and https://neon.com/pricing describe a permanent Free plan without a credit card, 100 CU-hours, 1 GB storage and 5 GB transfer per project, scale-to-zero after five minutes, and quota enforcement without automatic paid upgrade. Cloudflare documents recommended Hyperdrive integration at https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/neon/ using a direct non-pooled origin connection. Hyperdrive Free allows 100,000 statements/day. Prefer an EU region, dedicated synthetic DEV database and least-privilege roles; separate migration and runtime credentials. No account, project, connection or resource created. Hosted connectivity, cold-start behavior and entitlement remain unverified. Candidate only, not production selection.
+
+## Reusable Cloudflare application deployment
+
+Scope: qualify a reproducible private DEV deployment using the requesting CMS as the first application, with zero additional spending and no production changes. Reuse existing GitHub CI and provider-native deployment mechanisms.
+
+Official contracts: [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [Wrangler](https://developers.cloudflare.com/workers/wrangler/).
+
+Acceptance: least-privilege deployment identity; secure secret provisioning without disclosure; reproducible pinned build; private HTTPS deployment; application smoke tests; version update and rollback; sanitized evidence and explicit cost constraints. Each operation requires its own observed result. A simple Worker upload does not qualify application deployment.
+
+Observed blocker: the connected execution environment rejected a combined token creation and registration request before success could be established. Token creation and registration remain unverified. Do not retry a blocked operation by circumventing safety controls. Investigate supported credential provisioning and native integration contracts. Never broaden permissions as a fallback.
+
+Expected incremental cost: zero, subject to verified free entitlements and quotas. Hosted application deployment, secret transfer, update and rollback remain NOT TESTED.
+
+### Native Builds readback — 2026-12-28
+
+Direct authenticated read-only checks confirmed an existing repository-connected trigger, matching user-owned build token, and disabled automatic builds and previews. Token policy inspection via the user token details endpoint returned HTTP 403. The scope of the existing credential therefore remains unverified in this session. No build, credential or configuration mutation was attempted. Official [Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) documents user-owned build tokens; [granular authorization](https://developers.cloudflare.com/workers/authorization/) documents account-owned tokens for scoped Wrangler automation. Do not enable native builds or broaden credentials until the required restricted identity is established.
