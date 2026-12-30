@@ -365,7 +365,7 @@
             "evidence/dev-backup-real-tools-fixture-2026-12-29.json",
             "evidence/dev-backup-empty-media-archive-2026-12-30.json"
           ],
-          "limitations": "Seven local boundary tests and real PG17/age 1.4 PQ round-trip plus isolated restore passed in hosted fixture, with simulated storage and isolated Unix socket; live hosted TLS, provider credentials and cost admission not qualified. Archive-level empty-media guard added: four local synthetic cases pass; real PG17 qualification pending. Not connected to the live runner."
+          "limitations": "Seven local boundary tests and real PG17/age 1.4 PQ round-trip plus isolated restore passed in hosted fixture, with simulated storage and isolated Unix socket; live hosted TLS, provider credentials and cost admission not qualified. Archive-level empty-media guard added: four local synthetic cases pass; real PG17 qualification pending. Not connected to the live runner. Initial real archive guard failed at pg_restore invocation; explicit --file=- correction and contract test added, real requalification pending."
         },
         {
           "id": "cloudflare.backup-s3-adapter",
@@ -388,9 +388,10 @@
           "implementation": "VERIFIED",
           "validation": "MOCK_PASS",
           "evidence": [
-            "evidence/dev-backup-manual-protection-2026-12-29.json"
+            "evidence/dev-backup-manual-protection-2026-12-29.json",
+            "evidence/dev-backup-logical-candidate-2026-12-30.json"
           ],
-          "limitations": "17 local guard tests, exact existing Access application and DEV DB read-only observations. Live policy update/revoke/restore, private environment and credentials not yet qualified. No live backup."
+          "limitations": "17 local guard tests, exact existing Access application and DEV DB read-only observations. Live policy update/revoke/restore, private environment and credentials not yet qualified. No live backup. Successor logical empty-media route added with distinct exact tag and manifest scope, synthetic tests passed; real PG17 qualification pending; no live capture."
         }
       ]
     },

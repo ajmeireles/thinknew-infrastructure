@@ -2,7 +2,7 @@
 
 Only trusted, independently verified executable paths may be supplied. The
 private runner must still establish read-only DB identity, TLS endpoint,
-quiescence, admission and S3 credentials independently.
+capture scope, admission and S3 credentials independently.
 """
 import os
 import re
@@ -110,7 +110,7 @@ class BackupTools:
         with tempfile.TemporaryDirectory() as work:
             output = Path(work) / "media.sql"
             bounded_output([self.pg_restore, "--data-only", "--schema=public", "--table=media",
-                            "--strict-names", str(path)], output, limit=MAX_JOB_BYTES, env=_environment())
+                            "--strict-names", "--file=-", str(path)], output, limit=MAX_JOB_BYTES, env=_environment())
             return empty_media_copy(output.read_bytes())
 
     def encrypt(self, source, target, recipient, limit):

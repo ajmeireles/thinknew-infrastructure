@@ -1,5 +1,5 @@
 """One-off protected DEV backup entrypoint. No provider configuration writes.
-The operator owns maintenance activation, session revocation/drain and rollback.
+The successor tag admits logical empty-media capture only; Access stays enabled.
 Only a separately scoped Access-read token and scoped S3/DB keys are accepted.
 """
 import json
@@ -12,8 +12,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
 from .backup_admission import MAX_JOB_BYTES, _utc
-from .backup_manual_admission import APPROVED_SET
-from .backup_runner import BackupRejected, require, run_first_manual_backup
+from .backup_manual_admission import APPROVED_LOGICAL_SET
+from .backup_runner import BackupRejected, require, run_first_logical_backup
 from .backup_s3 import make_clients, R2Storage
 from .backup_tools import BackupTools, bounded_output, pg_environment
 
@@ -23,24 +23,30 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def access_denied(app, *, app_id, policy_id, host):
-    """Strictly match the existing single app and its single temporarily denied policy."""
+def access_scope(app, *, app_id, policy_id, host, decision, expected_email=None):
+    """Strictly match the existing single app and its single expected policy."""
     try:
         policies = app['policies']
-        return (app['id'] == app_id and app['domain'] == host and app['type'] == 'self_hosted'
+        return (decision in ('allow', 'deny') and app['id'] == app_id and app['domain'] == host and app['type'] == 'self_hosted'
                 and app['self_hosted_domains'] == [host] and app['options_preflight_bypass'] is False
                 and app['destinations'] == [{'type': 'public', 'uri': host}] and len(policies) == 1
-                and policies[0]['id'] == policy_id and policies[0]['decision'] == 'deny'
+                and policies[0]['id'] == policy_id and policies[0]['decision'] == decision
                 and policies[0]['precedence'] == 1 and len(policies[0]['include']) == 1
                 and set(policies[0]['include'][0]) == {'email'}
+                and (expected_email is None or policies[0]['include'][0]['email']['email'] == expected_email)
                 and not policies[0].get('require') and not policies[0].get('exclude'))
     except (KeyError, TypeError, IndexError, AttributeError):
         return False
 
 
-def check_access(config, token):
+def access_denied(app, *, app_id, policy_id, host):
+    return access_scope(app, app_id=app_id, policy_id=policy_id, host=host, decision='deny')
+
+
+def check_access(config, token, *, decision='deny'):
     require(re.fullmatch(r'[0-9a-f]{32}', config['account_id']) is not None, 'INVALID_ACCOUNT')
     require(re.fullmatch(r'[0-9a-f-]{36}', config['access_app_id']) is not None, 'INVALID_APP')
+    reason = 'ACCESS_NOT_FROZEN' if decision == 'deny' else 'ACCESS_SCOPE_CHANGED'
     url = f"https://api.cloudflare.com/client/v4/accounts/{config['account_id']}/access/apps/{config['access_app_id']}"
     try:
         opener = build_opener(ProxyHandler({}), NoRedirect())
@@ -49,10 +55,27 @@ def check_access(config, token):
             raw = response.read(131073)
         require(len(raw) <= 131072, 'ACCESS_RESPONSE_LIMIT')
         data = json.loads(raw)
-        require(data.get('success') is True and access_denied(data['result'], app_id=config['access_app_id'],
-                policy_id=config['access_policy_id'], host=config['dev_host']), 'ACCESS_NOT_FROZEN')
+        require(data.get('success') is True and access_scope(data['result'], app_id=config['access_app_id'],
+                policy_id=config['access_policy_id'], host=config['dev_host'], decision=decision,
+                expected_email=config['expected_access_email'] if decision == 'allow' else None), reason)
     except Exception:
-        raise BackupRejected('ACCESS_NOT_FROZEN') from None
+        raise BackupRejected(reason) from None
+
+
+def logical_scope_reviewed(config, now):
+    """Fresh private operator attestation, not automatic Worker-version evidence."""
+    try:
+        reviewed = _utc(config['scope_reviewed_at'])
+        return (config['capture_mode'] == 'logical_empty_media'
+                and config['logical_empty_media_approved'] is True
+                and config['media_binding_reviewed'] is True
+                and config['no_concurrent_deployments'] is True
+                and isinstance(config['expected_access_email'], str) and '@' in config['expected_access_email']
+                and config['sessions_revoked'] is False
+                and config['freeze_verified_at'] is None
+                and timedelta(0) <= now - reviewed <= timedelta(minutes=15))
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
 
 
 DB_CHECK = """SELECT (current_setting('server_version_num')::integer / 10000 = 17)
@@ -107,9 +130,27 @@ class LiveAdapter:
     def read_ciphertext(self, key, path, limit): self.storage.read_ciphertext(key, path, limit)
 
 
+class LogicalEmptyMediaAdapter(LiveAdapter):
+    def check_logical_scope(self):
+        require(logical_scope_reviewed(self.config, datetime.now(timezone.utc)), 'LOGICAL_SCOPE_ATTESTATION')
+        check_access(self.config, self.token, decision='allow')
+        self.check_database()
+
+    @contextmanager
+    def logical_scope(self):
+        self.check_logical_scope()
+        try:
+            yield
+        finally:
+            self.check_logical_scope()
+
+    def validate_empty_media_archive(self, path):
+        return self.tools.validate_empty_media_archive(path)
+
+
 def main():
     require(os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
-            and os.environ.get('GITHUB_REF') == 'refs/tags/' + APPROVED_SET and os.environ.get('BACKUP_ARMED') == 'true', 'NOT_ARMED')
+            and os.environ.get('GITHUB_REF') == 'refs/tags/' + APPROVED_LOGICAL_SET and os.environ.get('BACKUP_ARMED') == 'true', 'NOT_ARMED')
     config = json.loads(os.environ['BACKUP_CONFIG'])
     require(config['environment'] == 'dev' and config['dev_host'] == config['expected_dev_host']
             and config['db_host'] == config['expected_direct_db_host'], 'TARGET_SCOPE')
@@ -123,16 +164,16 @@ def main():
                                 destination_secret=os.environ['BACKUP_DEST_SECRET'])
     storage = R2Storage(source_client=source, destination_client=dest, source_bucket=config['source_bucket'],
                         destination_bucket=config['backup_bucket'], limit=MAX_JOB_BYTES)
-    adapter = LiveAdapter(config=config, token=os.environ['BACKUP_ACCESS_READ_TOKEN'], tools=tools, storage=storage,
+    adapter = LogicalEmptyMediaAdapter(config=config, token=os.environ['BACKUP_ACCESS_READ_TOKEN'], tools=tools, storage=storage,
                           psql='/usr/lib/postgresql/17/bin/psql')
     now = datetime.now(timezone.utc)
     plan = dict(environment='dev', storage_class='Standard', target_ref=config['backup_bucket'], encrypted=True,
-                manual=True, max_added_bytes=MAX_JOB_BYTES, max_operations=10)
-    result = run_first_manual_backup(adapter=adapter, snapshot=config['quota_assessment'], plan=plan, now=now,
+                manual=True, max_added_bytes=MAX_JOB_BYTES, max_operations=10, capture_mode='logical_empty_media')
+    result = run_first_logical_backup(adapter=adapter, snapshot=config['quota_assessment'], plan=plan, now=now,
                                      account_ref=config['account_id'], billing_period=now.strftime('%Y-%m'),
-                                     backup_ref=config['backup_bucket'], set_id=APPROVED_SET, recipient=os.environ['BACKUP_RECIPIENT'])
+                                     backup_ref=config['backup_bucket'], set_id=APPROVED_LOGICAL_SET, recipient=os.environ['BACKUP_RECIPIENT'])
     require(storage.calls == 4, 'STORAGE_COUNT')
-    print('PASS: encrypted DEV backup uploaded and readback matched; operator-key restore pending')
+    print('PASS: encrypted logical empty-media DEV backup uploaded and readback matched; operator-key restore pending')
     print('Ciphertext bytes:', result['ciphertext_bytes'])
     print('Ciphertext SHA256:', result['ciphertext_sha256'])
 

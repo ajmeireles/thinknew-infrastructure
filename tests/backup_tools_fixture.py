@@ -10,7 +10,8 @@ import tarfile
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from scripts.backup_runner import run_backup
+from scripts.backup_runner import run_first_logical_backup
+from scripts.backup_manual_admission import APPROVED_LOGICAL_SET
 from scripts.backup_live import DB_CHECK
 from scripts.backup_tools import BackupTools, bounded_output, pg_environment
 
@@ -30,8 +31,8 @@ class FixtureAdapter:
         self.cipher = root / 'stored.age'
 
     @contextlib.contextmanager
-    def quiescent(self):
-        # Isolated fixture: no other writer or connected network exists.
+    def logical_scope(self):
+        # Isolated fixture: no live provider or connected network exists.
         yield
 
     def empty_media(self):
@@ -41,7 +42,10 @@ class FixtureAdapter:
         self.tools.dump(path, limit)
 
     def validate_dump(self, path):
-        return self.tools.validate_dump(path) and self.tools.validate_empty_media_archive(path)
+        return self.tools.validate_dump(path)
+
+    def validate_empty_media_archive(self, path):
+        return self.tools.validate_empty_media_archive(path)
 
     def encrypt(self, source, target, recipient, limit):
         self.tools.encrypt(source, target, recipient, limit)
@@ -75,7 +79,7 @@ def main():
         dump = root / 'pg_dump'
         restore = root / 'pg_restore'
         dump.write_text('#!/bin/sh\nif [ "$1" = --version ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_dump --version\nfi\nexec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_dump -U fixture_reader -d fixture "$@"\n')
-        restore.write_text('#!/bin/sh\nif [ "$1" = --list ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore --list < "$2"\nfi\nif [ "$1" = --data-only ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$1" "$2" "$3" "$4" < "$5"\nfi\nexec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$@"\n')
+        restore.write_text('#!/bin/sh\nif [ "$1" = --list ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore --list < "$2"\nfi\nif [ "$1" = --data-only ]; then\n  exec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$1" "$2" "$3" "$4" "$5" < "$6"\nfi\nexec /usr/bin/docker exec -i -u postgres thinknew-backup-pg-fixture pg_restore "$@"\n')
         dump.chmod(0o700)
         restore.chmod(0o700)
         # The fixture wrappers use isolated Unix sockets, not the live TLS path.
@@ -94,13 +98,15 @@ def main():
         recipient = subprocess.run([age_keygen, '-y', str(identity)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=30).stdout.decode('ascii').strip()
         assert recipient.startswith('age1pq')
         now = datetime.now(timezone.utc)
-        snapshot = dict(account_ref='fixture', billing_period='fixture-period', backup_ref='fixture-backup', complete=True,
-                        observed_at=now.isoformat(), data_through=now.isoformat(), account_peak_bytes_upper_bound=0,
-                        account_operations_upper_bound=0, backup_bucket_bytes=0)
-        plan = dict(environment='dev', storage_class='Standard', target_ref='fixture-backup', encrypted=True, manual=True, max_added_bytes=LIMIT, max_operations=4)
+        snapshot = dict(account_ref='fixture', billing_period='fixture-period', backup_ref='fixture-backup',
+                        coverage='estimated_with_lag', source='cloudflare-r2-analytics', observed_at=now.isoformat(),
+                        concurrent_usage_reviewed=True, known_pending_usage=False, observed_peak_bytes=0,
+                        observed_operations=0, backup_bucket_bytes=0)
+        plan = dict(environment='dev', storage_class='Standard', target_ref='fixture-backup', encrypted=True,
+                    manual=True, max_added_bytes=LIMIT, max_operations=4, capture_mode='logical_empty_media')
         adapter = FixtureAdapter(tools, root)
-        result = run_backup(adapter=adapter, snapshot=snapshot, plan=plan, now=now, account_ref='fixture',
-                            billing_period='fixture-period', backup_ref='fixture-backup', set_id='actual-tools-fixture', recipient=recipient)
+        result = run_first_logical_backup(adapter=adapter, snapshot=snapshot, plan=plan, now=now, account_ref='fixture',
+                            billing_period='fixture-period', backup_ref='fixture-backup', set_id=APPROVED_LOGICAL_SET, recipient=recipient)
         assert result['storage_operations'] == 4
         archive = root / 'recovered.tar'
         bounded_output([age, '--decrypt', '--identity', str(identity), str(adapter.cipher)], archive, limit=LIMIT, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
@@ -111,6 +117,7 @@ def main():
             assert len(db) == manifest['database']['bytes'] <= LIMIT
             assert hashlib.sha256(db).hexdigest() == manifest['database']['sha256']
             assert manifest['media'] == {'count': 0, 'objects': []}
+            assert manifest['capture_scope'] == 'logical_empty_media_not_atomic_r2'
             data = root / 'restored.dump'
             data.write_bytes(db)
         with data.open('rb') as stream:

@@ -1,7 +1,7 @@
-name: Protected first DEV backup
+name: Protected logical empty-media DEV backup
 on:
   push:
-    tags: [infra-dev-backup-20261229-01]
+    tags: [infra-dev-backup-20261230-01]
 permissions:
   contents: read
 concurrency:
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   first-backup:
-    if: github.ref == 'refs/tags/infra-dev-backup-20261229-01' && github.run_attempt == 1
+    if: github.ref == 'refs/tags/infra-dev-backup-20261230-01' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     environment: cms-backup-dev

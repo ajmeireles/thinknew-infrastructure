@@ -4,7 +4,8 @@ import tarfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from scripts.backup_runner import run_backup, BackupRejected
+from scripts.backup_runner import run_backup, run_first_logical_backup, BackupRejected
+from scripts.backup_manual_admission import APPROVED_LOGICAL_SET
 
 
 class FakeAdapter:
@@ -18,6 +19,7 @@ class FakeAdapter:
         self.frozen = False
         self.work = None
         self.manifest = None
+        self.expected_key = 'dev/test-set.tar.age'
 
     @contextlib.contextmanager
     def quiescent(self):
@@ -52,7 +54,7 @@ class FakeAdapter:
 
     def create_ciphertext(self, key, path):
         self.calls.append('put')
-        assert key == 'dev/test-set.tar.age'
+        assert key == self.expected_key
         self.cipher = path.read_bytes()
         return not self.fail_put
 
@@ -144,3 +146,56 @@ class RunnerTests(unittest.TestCase):
             raise RuntimeError('private fixture error')
         self.adapter.dump = fail
         self.reject('DUMP_FAILED')
+
+
+class LogicalAdapter(FakeAdapter):
+    def __init__(self):
+        super().__init__()
+        self.expected_key = f'dev/{APPROVED_LOGICAL_SET}.tar.age'
+        self.archive_empty = True
+
+    @contextlib.contextmanager
+    def logical_scope(self):
+        self.calls.append('scope_before')
+        self.frozen = True  # fixture capture-phase marker; no live freeze
+        try:
+            yield
+        finally:
+            self.frozen = False
+            self.calls.append('scope_after')
+
+    def validate_empty_media_archive(self, path):
+        self.calls.append('archive_check')
+        return self.archive_empty
+
+
+class LogicalRunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = LogicalAdapter()
+        now = datetime(2026, 12, 30, 10, 0, tzinfo=timezone.utc)
+        self.kw = dict(adapter=self.adapter, now=now, account_ref='account', billing_period='2026-12',
+                       backup_ref='bucket', set_id=APPROVED_LOGICAL_SET, recipient='age1pqsyntheticfixture')
+        self.kw['snapshot'] = dict(account_ref='account', billing_period='2026-12', backup_ref='bucket',
+            coverage='estimated_with_lag', source='cloudflare-r2-analytics', observed_at=now.isoformat(),
+            concurrent_usage_reviewed=True, known_pending_usage=False, observed_peak_bytes=0,
+            observed_operations=0, backup_bucket_bytes=0)
+        self.kw['plan'] = dict(target_ref='bucket', environment='dev', storage_class='Standard', encrypted=True,
+            manual=True, max_added_bytes=64000, max_operations=4, capture_mode='logical_empty_media')
+
+    def test_logical_roundtrip(self):
+        self.assertEqual(run_first_logical_backup(**self.kw)['storage_operations'], 4)
+        self.assertEqual(self.adapter.calls, ['scope_before','list','dump','archive_check','list','scope_after','encrypt','put','get'])
+        self.assertEqual(self.adapter.manifest['capture_scope'], 'logical_empty_media_not_atomic_r2')
+
+    def test_archive_nonempty_blocks_upload(self):
+        self.adapter.archive_empty = False
+        with self.assertRaisesRegex(BackupRejected, '^ARCHIVE_MEDIA_NOT_EMPTY_OR_UNPROVEN$'):
+            run_first_logical_backup(**self.kw)
+        self.assertNotIn('put', self.adapter.calls)
+        self.assertFalse(self.adapter.work.exists())
+
+    def test_r2_changed_blocks_upload(self):
+        self.adapter.empty = [True, False]
+        with self.assertRaisesRegex(BackupRejected, '^MEDIA_CHANGED_OR_INCOMPLETE$'):
+            run_first_logical_backup(**self.kw)
+        self.assertNotIn('put', self.adapter.calls)

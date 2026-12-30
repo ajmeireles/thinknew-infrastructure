@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from scripts.backup_manual_admission import admit_first_manual, APPROVED_SET
+from scripts.backup_manual_admission import admit_first_manual, admit_first_logical, APPROVED_SET, APPROVED_LOGICAL_SET
 
 
 class ManualAdmissionTests(unittest.TestCase):
@@ -44,3 +44,18 @@ class ManualAdmissionTests(unittest.TestCase):
     def test_wrong_period(self):
         self.snapshot['billing_period']='2026-11'
         self.assertEqual(self.decision(), (False, 'WRONG_SCOPE'))
+
+    def test_logical_tag_requires_exact_mode(self):
+        kw = dict(now=self.now, account_ref='account', billing_period='2026-12', backup_ref='bucket', set_id=APPROVED_LOGICAL_SET)
+        self.assertEqual(admit_first_logical(self.snapshot, self.plan, **kw), (False, 'WRONG_CAPTURE_MODE'))
+        self.plan['capture_mode'] = 'logical_empty_media'
+        self.assertEqual(admit_first_logical(self.snapshot, self.plan, **kw), (True, 'MANUAL_ESTIMATE_ADMITTED'))
+        self.assertEqual(self.decision(APPROVED_LOGICAL_SET), (False, 'UNAPPROVED_SET'))
+        kw['set_id'] = APPROVED_SET
+        self.assertEqual(admit_first_logical(self.snapshot, self.plan, **kw), (False, 'UNAPPROVED_SET'))
+
+    def test_logical_preserves_cost_gate(self):
+        self.plan['capture_mode'] = 'logical_empty_media'
+        self.snapshot['backup_bucket_bytes'] = 1
+        self.assertEqual(admit_first_logical(self.snapshot, self.plan, now=self.now, account_ref='account',
+            billing_period='2026-12', backup_ref='bucket', set_id=APPROVED_LOGICAL_SET), (False, 'DESTINATION_NOT_EMPTY'))

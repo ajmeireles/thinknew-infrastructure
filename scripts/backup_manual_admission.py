@@ -6,6 +6,7 @@ from datetime import timedelta
 from .backup_admission import MAX_JOB_BYTES, MAX_JOB_OPERATIONS, _integer, _utc
 
 APPROVED_SET = 'infra-dev-backup-20261229-01'
+APPROVED_LOGICAL_SET = 'infra-dev-backup-20261230-01'
 # Intentionally much lower than the strict automated thresholds. These are
 # screening thresholds for observed estimates, not mathematical upper bounds.
 MAX_OBSERVED_BYTES = 1_000_000_000
@@ -13,8 +14,20 @@ MAX_OBSERVED_OPERATIONS = 100_000
 
 
 def admit_first_manual(snapshot, plan, *, now, account_ref, billing_period, backup_ref, set_id):
+    return _admit(snapshot, plan, now=now, account_ref=account_ref, billing_period=billing_period,
+                  backup_ref=backup_ref, set_id=set_id, approved_set=APPROVED_SET)
+
+
+def admit_first_logical(snapshot, plan, *, now, account_ref, billing_period, backup_ref, set_id):
+    if not isinstance(plan, dict) or plan.get('capture_mode') != 'logical_empty_media':
+        return False, 'WRONG_CAPTURE_MODE'
+    return _admit(snapshot, plan, now=now, account_ref=account_ref, billing_period=billing_period,
+                  backup_ref=backup_ref, set_id=set_id, approved_set=APPROVED_LOGICAL_SET)
+
+
+def _admit(snapshot, plan, *, now, account_ref, billing_period, backup_ref, set_id, approved_set):
     try:
-        if set_id != APPROVED_SET:
+        if set_id != approved_set:
             return False, 'UNAPPROVED_SET'
         if now.tzinfo is None or now.utcoffset() != timedelta(0):
             return False, 'INVALID_CLOCK'

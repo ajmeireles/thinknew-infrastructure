@@ -2,9 +2,10 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from scripts.backup_runner import BackupRejected
-from scripts.backup_tools import bounded_output, empty_media_copy, pg_environment
+from scripts.backup_tools import BackupTools, bounded_output, empty_media_copy, pg_environment
 
 
 class ToolBoundaryTests(unittest.TestCase):
@@ -65,3 +66,14 @@ class ToolBoundaryTests(unittest.TestCase):
         for value in (header, header + b'\\.\n' + header + b'\\.\n',
                       header + b'\\.\nINSERT INTO public.media VALUES (1);\n', 'not bytes'):
             self.assertFalse(empty_media_copy(value))
+
+    def test_archive_explicit_stdout_no_database_connection(self):
+        tools = BackupTools(pg_dump='/fixture/pg_dump', pg_restore='/fixture/pg_restore', age='/fixture/age',
+            pg_env=pg_environment(host='test.example', port=5432, database='db', user='reader', password='synthetic'))
+        def output(argv, target, **kw):
+            self.assertEqual(argv, ['/fixture/pg_restore', '--data-only', '--schema=public', '--table=media',
+                                    '--strict-names', '--file=-', str(self.path)])
+            self.assertNotIn('PGPASSWORD', kw['env'])
+            target.write_bytes(b'COPY public.media (id) FROM stdin;\n\\.\n')
+        with patch('scripts.backup_tools.bounded_output', side_effect=output):
+            self.assertTrue(tools.validate_empty_media_archive(self.path))

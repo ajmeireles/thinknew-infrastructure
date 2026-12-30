@@ -1,9 +1,9 @@
-"""Bounded manual DEV backup orchestration; no live provider adapter or CLI.
+"""Bounded manual DEV backup orchestration.
 
-First candidate supports an empty media bucket only. A trusted private adapter
-must hold write quiescence throughout, enforce per-call time/byte limits and
-single attempts, and supply authentic admission observations. Offline fixtures
-are not authorization to run against real resources.
+Both paths support empty media only. The original path requires write
+quiescence; the logical path checks its narrower capture scope and the actual
+archive. A trusted adapter enforces per-call limits and single attempts and
+supplies authentic observations. Offline fixtures do not authorize live use.
 """
 import hashlib
 import json
@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 from datetime import timezone
 from .backup_admission import admit
-from .backup_manual_admission import admit_first_manual
+from .backup_manual_admission import admit_first_manual, admit_first_logical
 
 
 class BackupRejected(Exception):
@@ -63,30 +63,43 @@ def run_first_manual_backup(*, adapter, snapshot, plan, now, account_ref, billin
     return _run_admitted(adapter=adapter, plan=plan, now=now, set_id=set_id, recipient=recipient)
 
 
-def _run_admitted(*, adapter, plan, now, set_id, recipient):
+def run_first_logical_backup(*, adapter, snapshot, plan, now, account_ref, billing_period, backup_ref, set_id, recipient):
+    """One-off logical empty-media capture; explicitly not a physical bucket snapshot."""
+    allowed, reason = admit_first_logical(snapshot, plan, now=now, account_ref=account_ref,
+                                          billing_period=billing_period, backup_ref=backup_ref, set_id=set_id)
+    require(allowed, reason)
+    return _run_admitted(adapter=adapter, plan=plan, now=now, set_id=set_id, recipient=recipient, logical=True)
+
+
+def _run_admitted(*, adapter, plan, now, set_id, recipient, logical=False):
     require(isinstance(set_id, str) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', set_id) is not None, 'INVALID_SET_ID')
     require(isinstance(recipient, str) and recipient.startswith('age1pq') and recipient.isascii()
             and recipient.isalnum() and len(recipient) <= 4096, 'INVALID_RECIPIENT')
     require(plan['max_operations'] >= 4, 'OPERATION_LIMIT')
     limit = plan['max_added_bytes']
-    phase = 'QUIESCENCE_FAILED'
+    phase = 'LOGICAL_SCOPE_FAILED' if logical else 'QUIESCENCE_FAILED'
     try:
         with tempfile.TemporaryDirectory(prefix='dev-backup-') as name:
             work = Path(name)
             os.chmod(work, 0o700)
             dump, bundle, encrypted, readback = [work / p for p in ('db.dump', 'set.tar', 'set.age', 'readback.age')]
-            with adapter.quiescent():
+            with (adapter.logical_scope() if logical else adapter.quiescent()):
                 phase = 'MEDIA_NOT_EMPTY_OR_INCOMPLETE'
                 require(adapter.empty_media() is True, phase)
                 phase = 'DUMP_FAILED'
                 adapter.dump(dump, limit)
                 size = bounded_file(dump, limit, 'DUMP_SIZE')
                 require(adapter.validate_dump(dump) is True, 'DUMP_INVALID')
+                if logical:
+                    phase = 'ARCHIVE_MEDIA_NOT_EMPTY_OR_UNPROVEN'
+                    require(adapter.validate_empty_media_archive(dump) is True, phase)
                 phase = 'MEDIA_CHANGED_OR_INCOMPLETE'
                 require(adapter.empty_media() is True, phase)
                 manifest = {'format': 1, 'set_id': set_id, 'created_at': now.astimezone(timezone.utc).isoformat(),
                             'database': {'format': 'pg_dump-custom', 'major': 17, 'bytes': size, 'sha256': digest(dump)},
                             'media': {'count': 0, 'objects': []}}
+                if logical:
+                    manifest['capture_scope'] = 'logical_empty_media_not_atomic_r2'
             phase = 'PACKAGE_FAILED'
             manifest_file = work / 'manifest.json'
             manifest_file.write_text(json.dumps(manifest, sort_keys=True), encoding='utf-8')

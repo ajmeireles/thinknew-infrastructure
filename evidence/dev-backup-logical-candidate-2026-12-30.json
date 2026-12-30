@@ -1,0 +1,25 @@
+{
+  "id": "dev-backup-logical-candidate-2026-12-30",
+  "date": "2026-12-30",
+  "kind": "direct",
+  "environment": "Local Linux Python 3.12 synthetic tests; GitHub hosted CI log readback; provider read-only scope review",
+  "version": "PostgreSQL 17 tool contract, age 1.4.0, Python 3.12",
+  "observations": [
+    {
+      "capability": "cloudflare.backup-tool-boundaries",
+      "outcome": "PASS",
+      "detail": "Initial archive fixture failed at bounded pg_restore invocation; version-matched upstream requires explicit --file or --dbname outside TOC listing. Corrected --file=- and added exact argument contract test. Real fixture requalification pending."
+    },
+    {
+      "capability": "cloudflare.backup-manual-protection",
+      "outcome": "MOCK_PASS",
+      "detail": "81/81 available local subset tests PASS and catalogue PASS. Successor logical exact-tag admission, mode/attestation, nonempty archive and changed storage gates tested. Active Worker version matched reviewed CMS revision; single R2 binding and media-only configuration observed. Previous full CI 81 tests PASS."
+    }
+  ],
+  "limitations": "No hosted live capture, no credential changes, no provider mutation. Explicitly logical empty-media scope; nonempty media or incomplete lists block. No atomic physical R2 snapshot. Initial negative PG fixture evidence preserved; new real PG17 and age pipeline pending.",
+  "references": [
+    "https://github.com/postgres/postgres/blob/REL_17_STABLE/src/bin/pg_dump/pg_restore.c",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52724346938",
+    "https://github.com/ajmeireles/thinknew-infrastructure/actions/runs/52724347056"
+  ]
+}
